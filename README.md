@@ -15,6 +15,8 @@ The input mass is always observed $m/z$. Charge is required and explicit. Formul
 
 ## Local development
 
+Use Node.js 26.0.0 or later and the pnpm version specified in [`package.json`](package.json).
+
 Workspace scripts are defined in [`package.json`](package.json), and the Web package scripts and dependencies are defined in [`apps/web/package.json`](apps/web/package.json).
 
 ```bash

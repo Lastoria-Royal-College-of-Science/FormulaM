@@ -20,6 +20,8 @@ For large changes, open an issue before implementation work begins. This is espe
 
 ## Project overview
 
+Use Node.js 26.0.0 or later and the pnpm version specified in [`package.json`](package.json).
+
 FormulaM is built with:
 
 - Vite
