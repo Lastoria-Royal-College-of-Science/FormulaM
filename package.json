@@ -31,5 +31,5 @@
   "engines": {
     "node": ">=22.13.0"
   },
-  "packageManager": "pnpm@11.13.0"
+  "packageManager": "pnpm@12.30.1"
 }
