@@ -1,6 +1,6 @@
 import katex from "katex";
 import "katex/contrib/mhchem";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { formulaToMhchemTex, tryFormulaToMhchemTex } from "../../src/core/chemistry/formulaTex";
 

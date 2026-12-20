@@ -95,9 +95,9 @@
   <h2 class="mt-0">Search inputs</h2>
   <div class="grid grid-cols-3 gap-4 lt-md:grid-cols-1">
     <div class="block">
-      <span class="field-title"
-        >Observed <MathTex tex={MZ_TEX} ariaLabel="m/z" fallback="m/z" /></span
-      >
+      <span class="field-title">
+        Observed <MathTex tex={MZ_TEX} ariaLabel="m/z" fallback="m/z" />
+      </span>
       <input
         class="field-control"
         type="text"

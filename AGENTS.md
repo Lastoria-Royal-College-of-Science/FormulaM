@@ -6,7 +6,7 @@ This file applies to the whole repository. Add subtree `AGENTS.md` files only wh
 
 FormulaM is a static, browser-only molecular formula search tool for high-resolution mass spectrometry `m/z` values. Keep it compatible with the current GitHub Pages custom-domain deployment. Do not add a required server, database, hosted API, runtime secret, account-bound service, telemetry, or required network call for normal search/import/export behavior.
 
-The current implementation is Vite + TypeScript + Svelte. Preserve existing scientific behavior unless explicitly asked to change it.
+The current implementation is Vite+, TypeScript, and Svelte. Preserve existing scientific behavior unless explicitly asked to change it.
 
 ## Repository map
 
@@ -22,12 +22,13 @@ The current implementation is Vite + TypeScript + Svelte. Preserve existing scie
 - `apps/web/uno.config.ts`: UnoCSS preset assembly, safelist, theme token mapping, and shortcuts wiring.
 - `apps/web/src/styles/uno-*.ts`: UnoCSS theme token aliases, shared interaction fragments, and semantic shortcut definitions.
 - `apps/web/src/styles/global.css`: design tokens, resets, and truly global element-level styles only.
-- `package.json`: workspace orchestration scripts and repository-wide Oxc tooling only.
+- `package.json`: pnpm workspace orchestration and repository-wide tooling.
+- `vite.config.ts`: repository-wide Vite+ formatting and lint rules. Keep Web plugins, build options, and Vitest projects in `apps/web/vite.config.ts`.
 - `pnpm-workspace.yaml`: workspace package discovery and cycle policy.
 
 ## Commands
 
-Use the package manager already present in the branch. See the root `package.json` for workspace scripts and package-local manifests for owned dependencies. Use `pnpm install` locally, or `pnpm ci` when a clean installation from `pnpm-lock.yaml` is required. Use `pnpm run preview` only to inspect the production build locally. Do not use `pnpm run lint:fix` to auto-fix; it may break formatting rules.
+Keep pnpm as the workspace entry point and task runner. Use local Vite+ commands in package scripts without `vp run` or task caching. Import Vitest APIs from `vite-plus/test`. Keep `svelte-check` and `tsc` for type checking. See the root `package.json` for workspace scripts and package-local manifests for owned dependencies. Use `pnpm install` locally, or `pnpm ci` when a clean installation from `pnpm-lock.yaml` is required. Use `pnpm run preview` only to inspect the production build locally. Do not use `pnpm run lint:fix` to auto-fix; it may break formatting rules.
 
 Before marking a change complete, run the narrowest relevant check first. When touching shared TypeScript, search logic, scientific data, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in `.github/workflows/test.yml`.
 

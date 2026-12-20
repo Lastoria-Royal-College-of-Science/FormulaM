@@ -13,10 +13,10 @@
     "dev": "pnpm --filter @formulam/web run dev",
     "build": "pnpm -r --if-present run build",
     "preview": "pnpm --filter @formulam/web run preview",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint . --fix",
-    "format": "oxfmt .",
-    "format:check": "oxfmt . --check",
+    "lint": "vp lint .",
+    "lint:fix": "vp lint . --fix",
+    "format": "vp fmt .",
+    "format:check": "vp fmt . --check",
     "check": "pnpm -r --if-present run check",
     "test": "pnpm -r --if-present run test",
     "validate:data": "pnpm --filter @formulam/mass-data run test",
@@ -24,9 +24,8 @@
     "e2e:ui": "pnpm --filter @formulam/web run e2e:ui"
   },
   "devDependencies": {
-    "oxfmt": "^0.55.0",
-    "oxlint": "^1.70.0",
-    "svelte": "^5.56.3"
+    "svelte": "^5.56.3",
+    "vite-plus": "catalog:"
   },
   "engines": {
     "node": ">=26.0.0"

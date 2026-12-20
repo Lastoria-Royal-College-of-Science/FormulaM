@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { validateMassPayload, type MassPayload } from "../src/index";
 import masses from "../src/masses.json";

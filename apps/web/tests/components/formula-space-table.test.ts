@@ -1,6 +1,6 @@
 import type { MassPayload } from "@formulam/mass-data";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import FormulaSpaceTable from "../../src/components/search/FormulaSpaceTable.svelte";
 import { buildMassIndex, formatIsotopeOption } from "../../src/core/chemistry/massData";

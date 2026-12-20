@@ -25,6 +25,7 @@ coverage
 *.lcov
 playwright-report/
 test-results/
+.vitest/
 
 # nyc test coverage
 .nyc_output

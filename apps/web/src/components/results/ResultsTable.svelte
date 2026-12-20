@@ -133,14 +133,9 @@
               aria-label="Sort by predicted m/z"
               on:click={() => toggleSort("mz")}
             >
-              <span
-                >Predicted <MathTex
-                  tex={MZ_TEX}
-                  ariaLabel="m/z"
-                  fallback="m/z"
-                  selectable={false}
-                /></span
-              >
+              <span>
+                Predicted <MathTex tex={MZ_TEX} ariaLabel="m/z" fallback="m/z" selectable={false} />
+              </span>
               <span
                 aria-hidden="true"
                 class={`results-sort-icon ${getResultSortIconClass(sortState, "mz")} ${sortState?.column === "mz" ? "text-accent" : "text-muted"}`}
@@ -209,9 +204,9 @@
           </tr>
         {:else}
           <tr>
-            <td colspan="6" class="table-cell px-2 py-4.5 text-center text-muted"
-              >No candidate formulae matched the current search.</td
-            >
+            <td colspan="6" class="table-cell px-2 py-4.5 text-center text-muted">
+              No candidate formulae matched the current search.
+            </td>
           </tr>
         {/each}
       </tbody>

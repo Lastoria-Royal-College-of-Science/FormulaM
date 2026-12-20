@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { assignmentsToCsv } from "../../src/core/export/spectrumCsv";
 import { annotatedSpectrumPdfBytes } from "../../src/core/export/spectrumPdf";

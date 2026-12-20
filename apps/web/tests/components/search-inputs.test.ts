@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import SearchInputs from "../../src/components/search/SearchInputs.svelte";
 import { PPM_ERROR_TEX } from "../../src/core/math/tex";

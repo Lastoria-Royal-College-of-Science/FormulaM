@@ -43,11 +43,13 @@
       {:else if token.kind === "sup"}
         <sup>{token.text}</sup>
       {:else if token.kind === "isotope"}
-        <span class="formula-isotope"
-          ><sup class="formula-isotope-mass">{token.massNumber}</sup><span
-            class="formula-isotope-element">{token.element}</span
-          ></span
-        >
+        <span class="formula-isotope">
+          <sup class="formula-isotope-mass">{token.massNumber}</sup><span
+            class="formula-isotope-element"
+          >
+            {token.element}
+          </span>
+        </span>
       {:else}
         {token.text}
       {/if}

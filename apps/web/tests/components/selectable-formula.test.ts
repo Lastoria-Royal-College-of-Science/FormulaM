@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import SearchInputs from "../../src/components/search/SearchInputs.svelte";
 import PlotSettingsPanel from "../../src/components/spectrum/PlotSettingsPanel.svelte";

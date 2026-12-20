@@ -80,8 +80,10 @@
           : "Wait for the current spectrum import to finish.",
       )}
       disabled={importing || (!importSource && peakCount === 0)}
-      on:click={clearSelection}>Clear spectrum</button
+      on:click={clearSelection}
     >
+      Clear spectrum
+    </button>
   </div>
 
   <div class="mt-4 block">
@@ -151,9 +153,9 @@
       </div>
 
       <div class="block">
-        <span class="field-title"
-          ><MathTex tex={MZ_TEX} ariaLabel="m/z" fallback="m/z" /> column</span
-        >
+        <span class="field-title">
+          <MathTex tex={MZ_TEX} ariaLabel="m/z" fallback="m/z" /> column
+        </span>
         <select
           class="field-control field-select"
           value={mzColumnIndex ?? ""}
@@ -243,8 +245,9 @@
               <td
                 colspan={Math.max(1, previewTable.columnLabels.length)}
                 class="table-cell px-2 py-4.5 text-center text-muted"
-                >No data rows are available in the current preview.</td
               >
+                No data rows are available in the current preview.
+              </td>
             </tr>
           {/each}
         </tbody>

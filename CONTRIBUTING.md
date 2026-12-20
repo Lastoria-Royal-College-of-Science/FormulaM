@@ -20,15 +20,14 @@ For large changes, open an issue before implementation work begins. This is espe
 
 ## Project overview
 
-Use Node.js 26.0.0 or later and the pnpm version specified in [`package.json`](package.json).
+Use Node.js 26.0.0 or later and the pnpm version specified in [`package.json`](package.json). Run workspace scripts through pnpm. They use the project-local Vite+ CLI.
 
 FormulaM is built with:
 
-- Vite
+- Vite+ (Vite, Vitest, Oxlint, and Oxfmt)
 - TypeScript
 - Svelte
 - UnoCSS
-- Vitest
 - Playwright
 - Web Workers for long-running formula enumeration
 - GitHub Pages static deployment
@@ -174,7 +173,7 @@ Do not weaken assertions just to make tests pass.
 
 When debugging or testing needs real data, use [`examples/Kaempferol.csv`](examples/Kaempferol.csv). If a fixture is important to the change, state which fixture was used in the pull request.
 
-Keep smoke tests at each Web runner root: Vitest smoke tests belong directly under [`apps/web/tests/`](apps/web/tests/), and Playwright smoke tests belong directly under [`apps/web/e2e/`](apps/web/e2e/) with `@smoke` in the test title. Configure smoke gatekeeping in the runner configuration files, not by splitting package scripts into smoke and non-smoke phases. [`apps/web/vitest.config.ts`](apps/web/vitest.config.ts) should keep the `smoke` project before the parallel `regression` project. [`apps/web/playwright.config.ts`](apps/web/playwright.config.ts) should route `@smoke` tests to `smoke`, route non-smoke tests to `regression`, and keep `regression` dependent on `smoke`.
+Keep smoke tests at each Web runner root: Vitest smoke tests belong directly under [`apps/web/tests/`](apps/web/tests/), and Playwright smoke tests belong directly under [`apps/web/e2e/`](apps/web/e2e/) with `@smoke` in the test title. Configure smoke gatekeeping in the runner configuration files, not by splitting package scripts into smoke and non-smoke phases. [`apps/web/vite.config.ts`](apps/web/vite.config.ts) should keep the `smoke` project before the parallel `regression` project. [`apps/web/playwright.config.ts`](apps/web/playwright.config.ts) should route `@smoke` tests to `smoke`, route non-smoke tests to `regression`, and keep `regression` dependent on `smoke`.
 
 ## UI and accessibility
 

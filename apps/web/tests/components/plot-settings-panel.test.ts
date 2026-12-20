@@ -1,5 +1,5 @@
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import PlotSettingsPanel from "../../src/components/spectrum/PlotSettingsPanel.svelte";
 import { X_MAX_TEX, X_MIN_TEX, Y_MAX_TEX } from "../../src/core/math/tex";

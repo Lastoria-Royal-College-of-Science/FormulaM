@@ -1,5 +1,5 @@
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import Hero from "../../src/components/layout/Hero.svelte";
 import TopBar from "../../src/components/layout/TopBar.svelte";

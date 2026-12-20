@@ -653,16 +653,20 @@
         class="primary-action"
         title={disabledTitle(Boolean(searchDisabledReason), searchDisabledReason)}
         disabled={Boolean(searchDisabledReason)}
-        on:click={runSearch}>Find candidate formulae</button
+        on:click={runSearch}
       >
+        Find candidate formulae
+      </button>
       <button
         id="downloadCsv"
         type="button"
         class="secondary-action"
         title={disabledTitle(Boolean(hitsCsvDisabledReason), hitsCsvDisabledReason)}
         disabled={Boolean(hitsCsvDisabledReason)}
-        on:click={downloadCsv}>Download formula hits CSV</button
+        on:click={downloadCsv}
       >
+        Download formula hits CSV
+      </button>
     </section>
 
     {#if hasSearched}

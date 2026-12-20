@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { buildMassIndex } from "../../src/core/chemistry/massData";
 import { findFormulae, findFormulaeForCharges } from "../../src/core/search/search";

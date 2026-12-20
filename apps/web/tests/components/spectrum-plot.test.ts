@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import SpectrumPlot from "../../src/components/spectrum/SpectrumPlot.svelte";
 import { DEFAULT_PLOT_SETTINGS } from "../../src/core/plot/plotTicks";

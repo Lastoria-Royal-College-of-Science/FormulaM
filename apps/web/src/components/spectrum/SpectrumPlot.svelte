@@ -187,8 +187,10 @@
       class="secondary-action"
       title={disabledTitle(peaks.length === 0, "Import a spectrum before resetting the view.")}
       disabled={peaks.length === 0}
-      on:click={onResetView}>Reset view</button
+      on:click={onResetView}
     >
+      Reset view
+    </button>
   </div>
 
   {#if peaks.length}
@@ -243,8 +245,10 @@
                 font-size={shape.fontSize}
                 font-weight={shape.fontWeight === "bold" ? 600 : 400}
                 text-anchor={textAnchor(shape.align)}
-                transform={textRotation(shape)}>{shape.text}</text
+                transform={textRotation(shape)}
               >
+                {shape.text}
+              </text>
             {:else}
               <text
                 x={shape.x}
@@ -255,16 +259,20 @@
                 font-weight={shape.fontWeight === "bold" ? 600 : 400}
                 text-anchor={textAnchor(shape.align)}
                 transform={textRotation(shape)}
-                >{#each shape.lines as line, lineIndex (lineIndex)}<tspan
+              >
+                {#each shape.lines as line, lineIndex (lineIndex)}<tspan
                     x={shape.x}
                     y={richLineY(shape, lineIndex)}
-                    >{#each line as run, runIndex (runIndex)}<tspan
+                  >
+                    {#each line as run, runIndex (runIndex)}<tspan
                         dx={runDx(shape, run)}
                         font-size={runFontSize(shape, run)}
-                        baseline-shift={runBaselineShift(run)}>{run.text}</tspan
-                      >{/each}</tspan
-                  >{/each}</text
-              >
+                        baseline-shift={runBaselineShift(run)}
+                      >
+                        {run.text}
+                      </tspan>{/each}
+                  </tspan>{/each}
+              </text>
             {/if}
           {/each}
         </svg>
@@ -276,9 +284,9 @@
           style={`left: min(${tooltipX}px, calc(100% - 190px)); top: ${tooltipY}px;`}
         >
           <div>
-            <strong class="text-text"
-              ><MathTex tex={MZ_TEX} ariaLabel="m/z" fallback="m/z" selectable={false} /></strong
-            >
+            <strong class="text-text">
+              <MathTex tex={MZ_TEX} ariaLabel="m/z" fallback="m/z" selectable={false} />
+            </strong>
             {hoveredPeak.mz.toFixed(6)}
           </div>
           <div><strong class="text-text">Intensity</strong> {hoveredPeak.intensity}</div>

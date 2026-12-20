@@ -46,8 +46,10 @@
         "Assign at least one peak or include unassigned peaks before exporting assignments.",
       )}
       disabled={!canExportAssignments}
-      on:click={onExportAssignments}>Download assignments CSV</button
+      on:click={onExportAssignments}
     >
+      Download assignments CSV
+    </button>
     <button
       type="button"
       class="secondary-action"
@@ -56,8 +58,10 @@
         "Import a spectrum before exporting an annotated plot.",
       )}
       disabled={totalPeaks === 0}
-      on:click={onExportPng}>Download annotated PNG</button
+      on:click={onExportPng}
     >
+      Download annotated PNG
+    </button>
     <button
       type="button"
       class="secondary-action"
@@ -66,7 +70,9 @@
         "Import a spectrum before exporting an annotated plot.",
       )}
       disabled={totalPeaks === 0}
-      on:click={onExportPdf}>Download annotated PDF</button
+      on:click={onExportPdf}
     >
+      Download annotated PDF
+    </button>
   </div>
 </section>
