@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to FormulaM.
 
-FormulaM is a static, browser-only molecular formula search tool for high-resolution mass spectrometry observed `m/z` values. Contributions are welcome, but changes should preserve the project's scientific behavior, front-end-only architecture, and GitHub Pages deployment model unless a change is explicitly proposed and reviewed.
+FormulaM is a static, browser-only molecular formula search tool for high-resolution mass spectrometry observed `m/z` values. Contributions are welcome, but changes should preserve the project's scientific behavior, front-end-only architecture, and static deployment model unless a change is explicitly proposed and reviewed.
 
 ## Ways to contribute
 
@@ -30,7 +30,7 @@ FormulaM is built with:
 - UnoCSS
 - Playwright
 - Web Workers for long-running formula enumeration
-- GitHub Pages static deployment
+- Cloudflare Workers Static Assets
 
 FormulaM should remain front-end only. Do not add a required server, database, hosted API, runtime secret, account-bound service, telemetry, or required network call for normal search, import, or export behavior.
 
@@ -49,7 +49,7 @@ Important paths:
 - [`apps/web/tests/`](apps/web/tests/) Vitest coverage with root smoke tests, [`apps/web/tests/core/`](apps/web/tests/core/), [`apps/web/tests/components/`](apps/web/tests/components/), and [`apps/web/tests/integration/`](apps/web/tests/integration/)
 - [`apps/web/e2e/`](apps/web/e2e/) Playwright browser-flow tests with root smoke tests tagged `@smoke`
 - [`examples/`](examples/) Shared example and test input files such as [`examples/Kaempferol.csv`](examples/Kaempferol.csv)
-- [`.github/workflows/`](.github/workflows/) CI and GitHub Pages deployment
+- [`.github/workflows/`](.github/workflows/) CI and Cloudflare deployment
 - [`pnpm-workspace.yaml`](pnpm-workspace.yaml) Workspace package discovery and cycle policy
 
 Guidelines:
@@ -103,7 +103,7 @@ Do not rely on scripts that are not present in [`package.json`](package.json) in
 
 ## Checks before submitting
 
-Run the narrowest relevant check first while developing. Before opening a pull request that touches shared TypeScript, scientific logic, data loading, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in [`.github/workflows/test.yml`](.github/workflows/test.yml).
+Run the narrowest relevant check first while developing. Before opening a pull request that touches shared TypeScript, scientific logic, data loading, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
 
 For documentation-only changes, explain in the pull request if code checks were not run.
 
@@ -119,7 +119,7 @@ Playwright also uses `smoke` and `regression` config projects. Playwright smoke 
 pnpm --filter @formulam/web run e2e --project regression --no-deps
 ```
 
-Use bypass commands only for diagnosis. The relevant default command, `pnpm run test` or `pnpm run e2e`, remains the final validation command. The automated check order is defined in [`.github/workflows/test.yml`](.github/workflows/test.yml).
+Use bypass commands only for diagnosis. The relevant default command, `pnpm run test` or `pnpm run e2e`, remains the final validation command. The automated check order is defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
 
 For a focused mass-data check, run:
 
@@ -217,9 +217,9 @@ In the pull request description, explain why any new runtime dependency is neede
 
 ## Deployment
 
-FormulaM is deployed as a static GitHub Pages site.
+The [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) checks pushes and pull requests. Only pushes to `main` deploy to Cloudflare after all checks pass. The deployment uses the tested [`apps/web/dist/`](apps/web/dist/) on the same runner without uploading GitHub Actions artifacts. GitHub Pages retains its last deployment during migration.
 
-The Pages artifact is built at [`apps/web/dist/`](apps/web/dist/).
+The `cloudflare` GitHub environment supplies the `CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret to the deployment step.
 
 To validate the same build for Cloudflare Workers Static Assets locally, run:
 
@@ -229,7 +229,7 @@ pnpm run deploy --dry-run
 
 This reads the existing build without rebuilding or uploading it. No Cloudflare credentials are needed. The CLI writes its local output to [`.cloudflare/`](.cloudflare/).
 
-Running `pnpm run deploy` without `--dry-run` publishes to the `formulam` Worker named in [`cloudflare.config.ts`](cloudflare.config.ts). Create the Worker in the dashboard first and manage its domains there. For publishing, set `CLOUDFLARE_ACCOUNT_ID` and use an account API token with the Editor role scoped to that Worker as `CLOUDFLARE_API_TOKEN`. Keep the token in a secret store. The current GitHub Actions workflow publishes only to GitHub Pages.
+Running `pnpm run deploy` without `--dry-run` publishes to the `formulam` Worker named in [`cloudflare.config.ts`](cloudflare.config.ts). Manage its domains in the dashboard and scope the account API token to that Worker with the Editor role.
 
 The Vite `base` is intentionally `/` for the current custom-domain deployment. Do not change it to `/FormulaM/` merely because the repository is hosted on GitHub Pages. Only change the base path when the deployment target changes and the pull request explains why.
 
@@ -282,7 +282,7 @@ Before opening a pull request, confirm:
 - [ ] The PR is focused and reviewable.
 - [ ] Scientific behavior changes are explained.
 - [ ] Tests were added or updated when behavior changed.
-- [ ] Automated checks in [`.github/workflows/test.yml`](.github/workflows/test.yml) pass, when relevant.
+- [ ] Automated checks in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) pass, when relevant.
 - [ ] Documentation was updated if user-facing behavior changed.
 - [ ] New dependencies are justified and browser-compatible.
 - [ ] [`pnpm-lock.yaml`](pnpm-lock.yaml) is updated when dependencies changed.

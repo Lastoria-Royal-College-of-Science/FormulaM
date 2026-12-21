@@ -32,9 +32,11 @@ Keep pnpm as the workspace entry point and task runner. Use local Vite+ commands
 
 Playwright uses `pnpm run dev` locally. In CI, run `pnpm run build` before `pnpm run e2e` so Playwright can serve `apps/web/dist` with `pnpm run preview`. Upload the tested output without rebuilding.
 
-GitHub Pages remains the active deployment. Validate Cloudflare Workers Static Assets with `pnpm run deploy --dry-run` after building. The root `deploy` script uses `cf` and `cloudflare.config.ts` to publish the existing `apps/web/dist` to the pre-created `formulam` Worker. Only run it without `--dry-run` when deployment is explicitly authorized. Keep domain management outside the CLI configuration.
+The single workflow in `.github/workflows/ci-cd.yml` checks pushes and pull requests. Only pushes to `main` use the `cloudflare` environment and deploy the tested `apps/web/dist` directly from the same runner. Do not upload Actions artifacts or republish GitHub Pages. Preserve the last Pages deployment during migration.
 
-Before marking a change complete, run the narrowest relevant check first. When touching shared TypeScript, search logic, scientific data, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in `.github/workflows/test.yml`.
+Validate Cloudflare Workers Static Assets with `pnpm run deploy --dry-run` after building. The root `deploy` script uses `cf` and `cloudflare.config.ts` to publish to the pre-created `formulam` Worker. Only run it locally without `--dry-run` when deployment is explicitly authorized. Keep domain management outside the CLI configuration.
+
+Before marking a change complete, run the narrowest relevant check first. When touching shared TypeScript, search logic, scientific data, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in `.github/workflows/ci-cd.yml`.
 
 The Web package Vitest configuration uses two projects: `smoke` for `apps/web/tests/smoke.test.ts` and `regression` for all non-smoke files under `apps/web/tests/`. Default `pnpm run test` runs package tests recursively; within the Web package, smoke runs first and stops before regression tests if it fails. When Web smoke is already failing and you need diagnostic access to the remaining Vitest suite, run:
 

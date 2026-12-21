@@ -28,7 +28,7 @@ The production build is written to [`apps/web/dist/`](apps/web/dist/).
 
 ## Checks
 
-The full automated check order is defined in [`.github/workflows/test.yml`](.github/workflows/test.yml).
+The full automated check order is defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
 
 Run `pnpm run validate:data` for the focused mass-data integrity suite.
 
