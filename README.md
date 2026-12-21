@@ -8,8 +8,6 @@ FormulaM runs in your browser. Enter an observed $m/z$, specify the ion charge, 
 
 You can also import a spectrum, select a peak to search for candidate formulae, and assign a formula to the peak. Export the annotated plot as PNG or PDF. To try this workflow, use [`examples/Kaempferol.csv`](examples/Kaempferol.csv).
 
-With the spectrum plot focused, use <kbd>←</kbd> and <kbd>→</kbd> to inspect peaks. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to select a peak.
-
 ## Calculation model
 
 FormulaM compares the observed $m/z$ with the predicted $m/z$ of a bare ion. For each candidate, it applies an electron-mass correction using the signed, nonzero charge.
