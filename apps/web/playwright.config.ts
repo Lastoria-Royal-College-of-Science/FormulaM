@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:5173";
+const isCI = Boolean(process.env.CI);
+const host = "localhost";
+const port = 5173;
+const baseURL = `http://${host}:${port}`;
 const smokeTagPattern = /@smoke/;
 
 export default defineConfig({
@@ -10,18 +13,18 @@ export default defineConfig({
     timeout: 5_000,
   },
   fullyParallel: true,
-  forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? "github" : "list",
+  forbidOnly: isCI,
+  retries: isCI ? 1 : 0,
+  reporter: isCI ? "github" : "list",
   use: {
     baseURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "pnpm run dev --host 127.0.0.1 --port 5173 --strictPort",
+    command: `pnpm run ${isCI ? "preview" : "dev"} --host ${host} --port ${port} --strictPort`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !isCI,
     timeout: 120_000,
   },
   projects: [

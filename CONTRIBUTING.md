@@ -91,7 +91,9 @@ Preview the production build locally:
 pnpm run preview
 ```
 
-Use `pnpm run preview` only after building, when you need to inspect production output locally.
+Run `pnpm run build` before `pnpm run preview` to inspect production output locally.
+
+By default, `pnpm run e2e` uses the development server. With `CI=true`, Playwright starts `pnpm run preview` to test the existing production build in [`apps/web/dist/`](apps/web/dist/). To reproduce this locally, run `pnpm run build` first and set `CI=true` for the E2E command.
 
 ## Available scripts
 

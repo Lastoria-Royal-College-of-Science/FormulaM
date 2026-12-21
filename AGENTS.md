@@ -28,7 +28,9 @@ The current implementation is Vite+, TypeScript, and Svelte. Preserve existing s
 
 ## Commands
 
-Keep pnpm as the workspace entry point and task runner. Use local Vite+ commands in package scripts without `vp run` or task caching. Import Vitest APIs from `vite-plus/test`. Keep `svelte-check` and `tsc` for type checking. See the root `package.json` for workspace scripts and package-local manifests for owned dependencies. Use `pnpm install` locally, or `pnpm ci` when a clean installation from `pnpm-lock.yaml` is required. Use `pnpm run preview` only to inspect the production build locally. Do not use `pnpm run lint:fix` to auto-fix; it may break formatting rules.
+Keep pnpm as the workspace entry point and task runner. Use local Vite+ commands in package scripts without `vp run` or task caching. Import Vitest APIs from `vite-plus/test`. Keep `svelte-check` and `tsc` for type checking. See the root `package.json` for workspace scripts and package-local manifests for owned dependencies. Use `pnpm install` locally, or `pnpm ci` when a clean installation from `pnpm-lock.yaml` is required. Do not use `pnpm run lint:fix` to auto-fix; it may break formatting rules.
+
+Playwright uses `pnpm run dev` locally. In CI, run `pnpm run build` before `pnpm run e2e` so Playwright can serve `apps/web/dist` with `pnpm run preview`. Upload the tested output without rebuilding.
 
 Before marking a change complete, run the narrowest relevant check first. When touching shared TypeScript, search logic, scientific data, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in `.github/workflows/test.yml`.
 
