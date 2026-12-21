@@ -1,37 +1,37 @@
 # FormulaM
 
-Molecular formula enumeration from observed mass spectrometry $m/z$ values.
+Interactive molecular formula elucidation from high-resolution mass spectrometry m/z values.
 
 ## Overview
 
-This pnpm workspace contains the Vite+, TypeScript, and Svelte front-end-only FormulaM app in [`apps/web/`](apps/web/) and its validated scientific source data in [`packages/mass-data/`](packages/mass-data/). The app applies a simplified bare-ion exact-mass rule:
+FormulaM runs in your browser. Enter an observed $m/z$, specify the ion charge, set a tolerance in ppm or Da, and choose the allowed elements and atom counts. Compare candidate formulae by mass error, filter or sort the results, and export them as CSV.
+
+You can also import a spectrum, select a peak to search for candidate formulae, and assign a formula to the peak. Export the annotated plot as PNG or PDF. To try this workflow, use [`examples/Kaempferol.csv`](examples/Kaempferol.csv).
+
+With the spectrum plot focused, use <kbd>←</kbd> and <kbd>→</kbd> to inspect peaks. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to select a peak.
+
+## Calculation model
+
+FormulaM compares the observed $m/z$ with the predicted $m/z$ of a bare ion. For each candidate, it applies an electron-mass correction using the signed, nonzero charge.
 
 ```text
 ion_mass = candidate_formula_mass - charge * electron_mass
 candidate_mz = ion_mass / abs(charge)
 ```
 
-The input mass is always observed $m/z$. Charge is required and explicit. FormulaM applies only the bare-ion electron-mass correction for charged species such as $\ce{[M]+}$, $\ce{[M]-}$, $\ce{[M]^2+}$, and $\ce{[M]^2-}$; it does not add adduct support.
+For example, a charge of $+2$ subtracts two electron masses before division by two. A charge of $-2$ adds them. FormulaM does not apply adduct corrections.
 
 ## Local development
 
 Use Node.js 26.0.0 or later and the pnpm version specified in [`package.json`](package.json).
-
-Workspace scripts are defined in [`package.json`](package.json), and the Web package scripts and dependencies are defined in [`apps/web/package.json`](apps/web/package.json).
 
 ```bash
 pnpm install
 pnpm run dev
 ```
 
-The production build is written to [`apps/web/dist/`](apps/web/dist/).
-
-## Checks
-
-The full automated check order is defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
-
-Run `pnpm run validate:data` for the focused mass-data integrity suite.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for browser setup, checks, and contribution guidelines.
 
 ## Scientific disclaimer
 
-FormulaM enumerates candidate formulae from exact-mass constraints. A returned formula is not a confirmed molecular identity or structure. Confirm candidates with isotope-pattern agreement, MS/MS fragmentation, retention time, ionization behavior, sample context, and chemical plausibility.
+An exact-mass match alone cannot establish molecular identity or structure. Evaluate candidates against isotope patterns, MS/MS fragmentation, retention time, ionization behavior, sample context, and chemical plausibility.

@@ -4,7 +4,7 @@
 
 This file applies to the whole repository. Add subtree `AGENTS.md` files only when a rule is local to that subtree.
 
-FormulaM is a static, browser-only molecular formula search tool for high-resolution mass spectrometry `m/z` values. Keep it compatible with the current GitHub Pages custom-domain deployment. Do not add a required server, database, hosted API, runtime secret, account-bound service, telemetry, or required network call for normal search/import/export behavior.
+FormulaM is a static, browser-only molecular formula search tool for high-resolution mass spectrometry `m/z` values. Keep it compatible with Cloudflare Workers Static Assets on the custom domain. Do not add a required server, database, hosted API, runtime secret, account-bound service, telemetry, or required network call for normal search/import/export behavior.
 
 The current implementation is Vite+, TypeScript, and Svelte. Preserve existing scientific behavior unless explicitly asked to change it.
 
@@ -68,7 +68,7 @@ Use `pnpm run validate:data` for the focused mass-data integrity suite. Do not i
 - Keep spectrum plot labels and PNG/PDF export labels on the existing rich-text plot renderer rather than DOM KaTeX. Plot/export formula labels should continue to use the shared formula display token stream.
 - Treat `packages/mass-data/src/masses.json` as the single scientific source data file. Do not replace, regenerate, reformat, or normalize it unless explicitly asked.
 - Keep mass-data schema types and integrity validation in `packages/mass-data/`. The Web app should consume its JSON through the package export as a hashed Vite asset and must not maintain a second checked-in copy.
-- Keep deployment base intentional. FormulaM uses a custom domain, so Vite `base` should remain `/` unless the deployment target changes. Do not change it to `/FormulaM/` merely because the repository is hosted on GitHub Pages; use `/FormulaM/` only for project-site deployment without the custom domain.
+- Keep Vite `base` at `/` for the custom domain. Change it only if the deployment target changes.
 
 ## Testing expectations
 
@@ -92,7 +92,7 @@ Keep smoke tests at each Web runner root: Vitest smoke tests belong directly und
 - Prefer explicit error messages over silent fallback behavior for scientific inputs and data-loading failures.
 - Follow nearby naming and formatting conventions before introducing new patterns.
 - Use forward slashes as path separators in code, documentation, comments, Markdown, and test strings. Use backslashes only in scripts or snippets explicitly intended for Windows command-line behavior.
-- In top-level Markdown documents intended for human readers, such as `README.md` and `CONTRIBUTING.md`, format repository-relative file and directory references as relative Markdown links whose visible text is the path in inline code. AI-only Markdown documents, including `AGENTS.md` files, should keep repository-relative paths as inline code without Markdown links.
+- In top-level human-facing Markdown files such as `README.md` and `CONTRIBUTING.md`, link tracked repository paths using relative Markdown links with the path as inline code. Use plain inline code for generated or ignored paths such as `apps/web/dist/` and `.cloudflare/`. In AI-only Markdown files such as `AGENTS.md`, use inline code without links for all repository paths.
 - Keep UnoCSS for reusable shortcuts, layout utilities, theme tokens, and design-system rules. Component `<style>` blocks are allowed only for component-private structural CSS tightly coupled to that component's markup, such as pseudo-elements, scroll-state shells, browser-specific selectors, or complex selector relationships that are awkward to maintain as shortcuts. Do not use scoped styles as a replacement for reusable semantic component styling, and do not move such styling into `apps/web/src/styles/global.css`.
 - Keep `apps/web/src/styles/global.css` limited to design tokens, resets, and truly global element-level behavior.
 - Keep dependencies small and browser-compatible. Explain any new runtime dependency, especially for parsing, export, or plotting behavior.

@@ -1,325 +1,116 @@
 # Contributing to FormulaM
 
-Thank you for your interest in contributing to FormulaM.
+Use the templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) to report a bug, question a scientific result, request a feature, or suggest a documentation change. For an unexpected result, include the observed $m/z$, charge, tolerance and units, element ranges, and the result you expected.
 
-FormulaM is a static, browser-only molecular formula search tool for high-resolution mass spectrometry observed `m/z` values. Contributions are welcome, but changes should preserve the project's scientific behavior, front-end-only architecture, and static deployment model unless a change is explicitly proposed and reviewed.
-
-## Ways to contribute
-
-You can contribute by:
-
-- Reporting reproducible bugs
-- Reporting unexpected scientific or calculation results
-- Suggesting focused feature improvements
-- Improving documentation
-- Adding or improving tests
-- Improving UI, accessibility, or usability
-- Reviewing issues and pull requests
-
-For large changes, open an issue before implementation work begins. This is especially important for scientific behavior changes, adduct support, mass-data changes, worker behavior, deployment changes, dependency changes, or broad refactors.
-
-## Project overview
-
-Use Node.js 26.0.0 or later and the pnpm version specified in [`package.json`](package.json). Run workspace scripts through pnpm. They use the project-local Vite+ CLI.
-
-FormulaM is built with:
-
-- Vite+ (Vite, Vitest, Oxlint, and Oxfmt)
-- TypeScript
-- Svelte
-- UnoCSS
-- Playwright
-- Web Workers for long-running formula enumeration
-- Cloudflare Workers Static Assets
-
-FormulaM should remain front-end only. Do not add a required server, database, hosted API, runtime secret, account-bound service, telemetry, or required network call for normal search, import, or export behavior.
-
-## Repository layout
-
-Important paths:
-
-- [`apps/web/`](apps/web/) Private `@formulam/web` application package
-- [`packages/mass-data/`](packages/mass-data/) Private `@formulam/mass-data` package with schema types, integrity validation, and data tests
-- [`packages/mass-data/src/masses.json`](packages/mass-data/src/masses.json) Single scientific source file loaded by the Web app as a hashed asset
-- [`apps/web/src/core/`](apps/web/src/core/) Framework-independent scientific and data logic
-- [`apps/web/src/components/`](apps/web/src/components/) Svelte UI, input state, events, and accessibility
-- [`apps/web/src/workers/`](apps/web/src/workers/) Worker protocol and long-running search execution
-- [`apps/web/src/styles/global.css`](apps/web/src/styles/global.css) Design tokens, resets, and truly global styles only
-- [`apps/web/uno.config.ts`](apps/web/uno.config.ts) UnoCSS shortcuts, safelist, theme tokens, and utilities
-- [`apps/web/tests/`](apps/web/tests/) Vitest coverage with root smoke tests, [`apps/web/tests/core/`](apps/web/tests/core/), [`apps/web/tests/components/`](apps/web/tests/components/), and [`apps/web/tests/integration/`](apps/web/tests/integration/)
-- [`apps/web/e2e/`](apps/web/e2e/) Playwright browser-flow tests with root smoke tests tagged `@smoke`
-- [`examples/`](examples/) Shared example and test input files such as [`examples/Kaempferol.csv`](examples/Kaempferol.csv)
-- [`.github/workflows/`](.github/workflows/) CI and Cloudflare deployment
-- [`pnpm-workspace.yaml`](pnpm-workspace.yaml) Workspace package discovery and cycle policy
-
-Guidelines:
-
-- Keep scientific calculations in [`apps/web/src/core/`](apps/web/src/core/).
-- Keep formula enumeration and mass/tolerance calculations out of Svelte components.
-- Keep Svelte components focused on rendering, input state, events, and accessibility.
-- Keep long-running searches on the Web Worker path so large enumerations do not block the main UI thread.
-- Keep [`packages/mass-data/src/masses.json`](packages/mass-data/src/masses.json) as the single scientific source file. Do not replace, regenerate, reformat, or normalize it unless the change explicitly requires that.
-- Keep mass-data schema types and integrity validation in [`packages/mass-data/`](packages/mass-data/); do not maintain a second checked-in copy under the Web package.
-- Keep global CSS limited to design tokens, resets, and truly global element-level behavior.
-- Keep UnoCSS responsible for shortcuts, layout utilities, theme tokens, and design-system rules.
+Discuss changes to scientific assumptions, mass data, dependencies, deployment, or major UI features in an issue before starting work.
 
 ## Development setup
 
-Use the package manager already present in the repository. The current project uses pnpm with [`pnpm-lock.yaml`](pnpm-lock.yaml).
-
-Install dependencies:
+Use Node.js 26.0.0 or later and the pnpm version pinned in [`package.json`](package.json). Run commands from the repository root. The pnpm scripts use the local Vite+ toolchain.
 
 ```bash
 pnpm install
-```
-
-Start the development server:
-
-```bash
 pnpm run dev
 ```
 
-Build a production-ready static site:
+Before running browser tests for the first time, install Chromium for Playwright.
 
 ```bash
-pnpm run build
+pnpm --filter @formulam/web exec playwright install chromium
 ```
 
-Preview the production build locally:
-
-```bash
-pnpm run preview
-```
-
-Run `pnpm run build` before `pnpm run preview` to inspect production output locally.
-
-By default, `pnpm run e2e` uses the development server. With `CI=true`, Playwright starts `pnpm run preview` to test the existing production build in [`apps/web/dist/`](apps/web/dist/). To reproduce this locally, run `pnpm run build` first and set `CI=true` for the E2E command.
-
-## Available scripts
-
-Workspace scripts are defined in [`package.json`](package.json). Web package scripts and dependencies are defined in [`apps/web/package.json`](apps/web/package.json).
-
-Do not rely on scripts that are not present in [`package.json`](package.json) in your branch. If documentation mentions a missing script, either update the documentation or add the script intentionally with the relevant implementation.
+On Linux systems that also need browser libraries, use the CI installation command below.
 
 ## Checks before submitting
 
-Run the narrowest relevant check first while developing. Before opening a pull request that touches shared TypeScript, scientific logic, data loading, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
+Start with the smallest test that exercises your change. For code, data, UI, or deployment changes, follow the order in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
 
-For documentation-only changes, explain in the pull request if code checks were not run.
+```bash
+pnpm run format:check
+pnpm run lint
+pnpm run check
+pnpm run test
+pnpm run build
+pnpm --filter @formulam/web exec playwright install --with-deps chromium
+pnpm run e2e
+```
 
-The Web package Vitest configuration uses two projects: `smoke` runs [`apps/web/tests/smoke.test.ts`](apps/web/tests/smoke.test.ts) first, and `regression` runs all non-smoke Vitest files under [`apps/web/tests/`](apps/web/tests/) after smoke passes. If smoke is already failing and you need diagnostic access to the remaining Vitest suite, run:
+Skip the browser installation step locally if Chromium and its dependencies are already installed. For documentation-only changes, check formatting and links and mention any skipped checks in the pull request.
+
+Playwright starts the development server locally. To reproduce CI, build first, stop any server on port 5173, and set `CI=true` for `pnpm run e2e`. This runs the tests against the production build in `apps/web/dist/`. Use `pnpm run preview` to inspect that build manually.
+
+For deployment changes, run `pnpm run deploy --dry-run` after building. It checks the existing assets locally without uploading them. Keep the Vite base at `/` for the custom domain.
+
+### Diagnosing test failures
+
+Vitest and Playwright each run smoke tests before regression tests. If a smoke test fails, use the corresponding command below to investigate the remaining tests.
 
 ```bash
 pnpm --filter @formulam/web run test --project regression --bail=0
-```
-
-Playwright also uses `smoke` and `regression` config projects. Playwright smoke tests must include `@smoke` in the test title. Default `pnpm run e2e` runs `@smoke` tests first because `regression` depends on `smoke`. If Playwright smoke is already failing and you need diagnostic access to the remaining browser tests, run:
-
-```bash
 pnpm --filter @formulam/web run e2e --project regression --no-deps
 ```
 
-Use bypass commands only for diagnosis. The relevant default command, `pnpm run test` or `pnpm run e2e`, remains the final validation command. The automated check order is defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
+After fixing the failure, rerun the default `pnpm run test` or `pnpm run e2e` command to verify both stages.
 
-For a focused mass-data check, run:
+## Where to make changes
 
-```bash
-pnpm run validate:data
-```
+The pnpm workspace contains a static Svelte application and a private mass-data package. Search, import, and export run in the browser without a backend.
 
-## Scientific behavior
+| Location                                               | Responsibility                                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [`apps/web/src/core/`](apps/web/src/core/)             | TypeScript calculations, parsing, validation, formatting, plots, and exports |
+| [`apps/web/src/workers/`](apps/web/src/workers/)       | Long-running searches and the worker protocol                                |
+| [`apps/web/src/components/`](apps/web/src/components/) | Svelte rendering, input state, events, and accessibility                     |
+| [`apps/web/src/styles/`](apps/web/src/styles/)         | UnoCSS shortcuts, design tokens, and global styles                           |
+| [`packages/mass-data/`](packages/mass-data/)           | Mass data, schema, and integrity checks                                      |
 
-FormulaM enumerates candidate molecular formulae from observed mass spectrometry `m/z` values. A returned formula is not a confirmed molecular identity or molecular structure.
+### Scientific behavior
 
-Preserve these assumptions unless the issue or pull request explicitly changes them:
+- Treat the input as observed $m/z$. Require explicit charge and preserve the bare-ion electron-mass correction described in [`README.md`](README.md).
+- Keep formula enumeration and tolerance calculations in the core. Run long searches through the Web Worker so the interface stays responsive.
+- Preserve the meaning of formulae, charge states, Da and ppm errors, spectrum assignments, and annotations across the UI and exports.
+- For an intentional change to scientific behavior, explain the rationale and give an example with the previous and proposed results.
 
-- User input mass is observed `m/z`, not neutral mass.
-- Charge is required and explicit.
-- FormulaM applies bare-ion electron-mass correction for charged species.
-- FormulaM does not add adduct behavior by default.
-- Preserve semantics for formula, mass, `m/z`, Da error, ppm error, charge state, sorting, filtering, CSV export, spectrum assignment, and plot annotation unless the task changes them.
+[`packages/mass-data/src/masses.json`](packages/mass-data/src/masses.json) is the sole mass-data source. For a data update, follow [`packages/mass-data/README.md`](packages/mass-data/README.md) and run `pnpm run validate:data`. Avoid unrelated reformatting or changes to decimal strings.
 
-When changing scientific behavior, explain:
+### UI and accessibility
 
-- The existing behavior
-- The proposed behavior
-- The scientific rationale
-- The affected inputs and outputs
-- The tests added or updated
+Preserve keyboard operation, focus behavior, and screen-reader labels. Show clear errors for invalid scientific inputs and data-loading failures.
 
-Changes to formula enumeration, electron-mass correction, exact-mass calculation, tolerance handling, isotope labels, charge parsing, sorting, filtering, assignment, or display should include focused regression tests.
+Use UnoCSS for reusable styles and component styles for private layout details. Keep [`apps/web/src/styles/global.css`](apps/web/src/styles/global.css) limited to design tokens, resets, and global element behavior.
 
-## Testing expectations
+### Tests
 
-Add or update focused regression tests when changing:
+Add a focused regression test for each behavior change. Keep existing assertions intact unless the expected behavior changes.
 
-- Charge parsing, normalization, editing, display, or positive/negative and multi-charge search behavior
-- Electron-mass correction
-- Exact-mass calculation
-- ppm or Da tolerance handling
-- Isotope labels
-- Formula formatting or display markup
-- Result sorting, filtering, or table rendering
-- CSV output
-- Error messages
-- Mass-data loading or data-shape assumptions
-- Spectrum import
-- Sheet or column detection
-- Peak normalization
-- Assignment behavior
-- Export behavior
-- Plot rendering
-- Worker protocol, cancellation, busy/loading state, or error propagation
-
-Do not weaken assertions just to make tests pass.
-
-When debugging or testing needs real data, use [`examples/Kaempferol.csv`](examples/Kaempferol.csv). If a fixture is important to the change, state which fixture was used in the pull request.
-
-Keep smoke tests at each Web runner root: Vitest smoke tests belong directly under [`apps/web/tests/`](apps/web/tests/), and Playwright smoke tests belong directly under [`apps/web/e2e/`](apps/web/e2e/) with `@smoke` in the test title. Configure smoke gatekeeping in the runner configuration files, not by splitting package scripts into smoke and non-smoke phases. [`apps/web/vite.config.ts`](apps/web/vite.config.ts) should keep the `smoke` project before the parallel `regression` project. [`apps/web/playwright.config.ts`](apps/web/playwright.config.ts) should route `@smoke` tests to `smoke`, route non-smoke tests to `regression`, and keep `regression` dependent on `smoke`.
-
-## UI and accessibility
-
-When working on Svelte components:
-
-- Keep components focused on rendering, input state, events, and accessibility.
-- Move reusable Web data transformation, parsing, validation, formatting, search, export, and normalization logic into [`apps/web/src/core/`](apps/web/src/core/).
-- Preserve keyboard and screen-reader behavior where applicable.
-- Prefer explicit error messages over silent fallback behavior, especially for scientific inputs and data-loading failures.
-- Follow nearby naming, structure, and formatting conventions before introducing new patterns.
+- Place Vitest tests in [`apps/web/tests/`](apps/web/tests/). Keep the smoke suite in [`apps/web/tests/smoke.test.ts`](apps/web/tests/smoke.test.ts).
+- Place Playwright tests in [`apps/web/e2e/`](apps/web/e2e/). Put smoke tests directly in that directory and include `@smoke` in their titles.
+- Keep test ordering in [`apps/web/vite.config.ts`](apps/web/vite.config.ts) and [`apps/web/playwright.config.ts`](apps/web/playwright.config.ts).
+- When a test needs real spectrum data, use [`examples/Kaempferol.csv`](examples/Kaempferol.csv) and identify the fixture in the pull request.
 
 ## Dependencies
 
-Keep dependencies small, browser-compatible, and justified.
-
-Before adding a dependency, consider whether the behavior can be implemented clearly with existing project dependencies.
-
-Add runtime dependencies with:
+Keep application dependencies small and browser-compatible. Explain why a new runtime dependency is needed. Add it to the package that uses it and include the updated [`pnpm-lock.yaml`](pnpm-lock.yaml) in the same change.
 
 ```bash
 pnpm --filter @formulam/web add <package>
-```
-
-Add development-only dependencies with:
-
-```bash
 pnpm --filter @formulam/web add -D <package>
-```
-
-Add development-only dependencies owned by the mass-data package with:
-
-```bash
 pnpm --filter @formulam/mass-data add -D <package>
 ```
 
-Keep the root [`package.json`](package.json) limited to workspace orchestration and repository-wide tooling. Do not add application runtime dependencies there. Declare internal package dependencies with `workspace:*`; the Web package may depend on mass-data, but mass-data must not depend on Web. Do not manually edit dependency entries without updating [`pnpm-lock.yaml`](pnpm-lock.yaml) through pnpm.
+Reserve the root package for workspace scripts and shared tooling. Use `workspace:*` for internal dependencies. The Web app can depend on mass-data. Keep mass-data independent of the Web app.
 
-In the pull request description, explain why any new runtime dependency is needed, especially for parsing, export, plotting, scientific computation, or data handling.
+## Pull requests
 
-## Deployment
-
-The [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) checks pushes and pull requests. Only pushes to `main` deploy to Cloudflare after all checks pass. The deployment uses the tested [`apps/web/dist/`](apps/web/dist/) on the same runner without uploading GitHub Actions artifacts. GitHub Pages retains its last deployment during migration.
-
-The `cloudflare` GitHub environment supplies the `CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret to the deployment step.
-
-To validate the same build for Cloudflare Workers Static Assets locally, run:
-
-```bash
-pnpm run deploy --dry-run
-```
-
-This reads the existing build without rebuilding or uploading it. No Cloudflare credentials are needed. The CLI writes its local output to [`.cloudflare/`](.cloudflare/).
-
-Running `pnpm run deploy` without `--dry-run` publishes to the `formulam` Worker named in [`cloudflare.config.ts`](cloudflare.config.ts). Each deployment disables the default `workers.dev` route and version URLs. Manage custom domains in the dashboard and scope the account API token to that Worker with the Editor role.
-
-The Vite `base` is intentionally `/` for the current custom-domain deployment. Do not change it to `/FormulaM/` merely because the repository is hosted on GitHub Pages. Only change the base path when the deployment target changes and the pull request explains why.
-
-## Branch and pull request workflow
-
-1. Fork or branch from `main`.
-2. Create a focused branch.
-3. Make a small, reviewable change.
-4. Add or update tests where appropriate.
-5. Run the relevant checks.
-6. Open a pull request against `main`.
-
-Example branch names:
-
-```text
-fix/charge-parsing
-docs/contributing-guide
-test/spectrum-import
-ui/results-table-accessibility
-```
-
-Keep pull requests focused. Avoid bundling unrelated refactors, dependency updates, UI changes, and scientific behavior changes into one PR.
-
-## Commit messages
-
-Use [coventional commit messages](https://www.conventionalcommits.org/) with a type, optional scope, and descriptive message.
-
-Good examples:
+Branch from `main` and open a focused pull request against `main`. Use [Conventional Commits](https://www.conventionalcommits.org/) with a descriptive subject.
 
 ```text
 fix: preserve negative charge electron correction
-test: add regression coverage for mixed isotope formulae
-docs: add contribution guidelines
-ui: improve results table accessibility
+test: cover mixed isotope formulae
 ```
 
-Avoid vague messages such as:
-
-```text
-fix stuff
-update files
-changes
-```
-
-## Pull request checklist
-
-Before opening a pull request, confirm:
-
-- [ ] The change has a clear purpose.
-- [ ] The PR is focused and reviewable.
-- [ ] Scientific behavior changes are explained.
-- [ ] Tests were added or updated when behavior changed.
-- [ ] Automated checks in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) pass, when relevant.
-- [ ] Documentation was updated if user-facing behavior changed.
-- [ ] New dependencies are justified and browser-compatible.
-- [ ] [`pnpm-lock.yaml`](pnpm-lock.yaml) is updated when dependencies changed.
-- [ ] No secrets, tokens, credentials, private keys, or environment-specific service configuration were committed.
-
-## Reporting bugs
-
-When reporting a bug, include:
-
-- What you expected to happen
-- What actually happened
-- Steps to reproduce
-- Input values, charge state, tolerance, and selected elements where relevant
-- Browser and operating system
-- Screenshots, console errors, or exported data when helpful
-
-For scientific or mass-calculation issues, include enough detail for maintainers to reproduce the result exactly.
-
-## Requesting features
-
-For feature requests, explain:
-
-- The problem you want to solve
-- The workflow affected
-- Why existing behavior is insufficient
-- Expected input and output behavior
-- Whether the change affects scientific assumptions
-- Possible alternatives or compatibility concerns
-
-Open an issue before implementing large features, adduct support, changes to mass-data handling, major UI redesigns, deployment changes, or dependency changes.
+Use [`.github/pull_request_template.md`](.github/pull_request_template.md) to explain the change, its impact, and how you verified it. Update the documentation when user-facing behavior changes.
 
 ## Security
 
-Do not open public issues for security vulnerabilities involving secrets, credentials, deployment configuration, or supply-chain risk.
-
-If you find a security issue, contact the maintainers privately instead of publishing exploit details in an issue.
-
-## License
-
-By contributing, you agree that your contribution will be licensed under the project's MIT License.
+Report suspected vulnerabilities privately to the maintainers. Keep credentials, private keys, and sensitive reproduction details out of public issues and pull requests.
