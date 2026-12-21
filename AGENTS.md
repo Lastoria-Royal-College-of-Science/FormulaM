@@ -34,7 +34,7 @@ Playwright uses `pnpm run dev` locally. In CI, run `pnpm run build` before `pnpm
 
 The single workflow in `.github/workflows/ci-cd.yml` checks pushes and pull requests. Only pushes to `main` use the `cloudflare` environment and deploy the tested `apps/web/dist` directly from the same runner. Do not upload Actions artifacts or republish GitHub Pages. Preserve the last Pages deployment during migration.
 
-Validate Cloudflare Workers Static Assets with `pnpm run deploy --dry-run` after building. The root `deploy` script uses `cf` and `cloudflare.config.ts` to publish to the pre-created `formulam` Worker. Only run it locally without `--dry-run` when deployment is explicitly authorized. Keep domain management outside the CLI configuration.
+Validate Cloudflare Workers Static Assets with `pnpm run deploy --dry-run` after building. The root `deploy` script uses `cf` and `cloudflare.config.ts` to publish to the pre-created `formulam` Worker. Only run it locally without `--dry-run` when deployment is explicitly authorized. Keep `workersDev` and `previewUrls` disabled in `cloudflare.config.ts`. Manage custom domains in the Cloudflare dashboard.
 
 Before marking a change complete, run the narrowest relevant check first. When touching shared TypeScript, search logic, scientific data, spectrum import/export, worker behavior, deployment configuration, or UI behavior, follow the full automated check order in `.github/workflows/ci-cd.yml`.
 

@@ -229,7 +229,7 @@ pnpm run deploy --dry-run
 
 This reads the existing build without rebuilding or uploading it. No Cloudflare credentials are needed. The CLI writes its local output to [`.cloudflare/`](.cloudflare/).
 
-Running `pnpm run deploy` without `--dry-run` publishes to the `formulam` Worker named in [`cloudflare.config.ts`](cloudflare.config.ts). Manage its domains in the dashboard and scope the account API token to that Worker with the Editor role.
+Running `pnpm run deploy` without `--dry-run` publishes to the `formulam` Worker named in [`cloudflare.config.ts`](cloudflare.config.ts). Each deployment disables the default `workers.dev` route and version URLs. Manage custom domains in the dashboard and scope the account API token to that Worker with the Editor role.
 
 The Vite `base` is intentionally `/` for the current custom-domain deployment. Do not change it to `/FormulaM/` merely because the repository is hosted on GitHub Pages. Only change the base path when the deployment target changes and the pull request explains why.
 
