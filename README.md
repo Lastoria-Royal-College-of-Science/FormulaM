@@ -1,6 +1,6 @@
 # FormulaM
 
-Interactive molecular formula elucidation from high-resolution mass spectrometry m/z values.
+Interactive molecular formula elucidation from high-resolution mass spectrometry $m/z$ values.
 
 ## Overview
 
