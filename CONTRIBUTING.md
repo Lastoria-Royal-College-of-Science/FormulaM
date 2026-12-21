@@ -221,6 +221,16 @@ FormulaM is deployed as a static GitHub Pages site.
 
 The Pages artifact is built at [`apps/web/dist/`](apps/web/dist/).
 
+To validate the same build for Cloudflare Workers Static Assets locally, run:
+
+```bash
+pnpm run deploy --dry-run
+```
+
+This reads the existing build without rebuilding or uploading it. No Cloudflare credentials are needed. The CLI writes its local output to [`.cloudflare/`](.cloudflare/).
+
+Running `pnpm run deploy` without `--dry-run` publishes to the `formulam` Worker named in [`cloudflare.config.ts`](cloudflare.config.ts). Create the Worker in the dashboard first and manage its domains there. For publishing, set `CLOUDFLARE_ACCOUNT_ID` and use an account API token with the Editor role scoped to that Worker as `CLOUDFLARE_API_TOKEN`. Keep the token in a secret store. The current GitHub Actions workflow publishes only to GitHub Pages.
+
 The Vite `base` is intentionally `/` for the current custom-domain deployment. Do not change it to `/FormulaM/` merely because the repository is hosted on GitHub Pages. Only change the base path when the deployment target changes and the pull request explains why.
 
 ## Branch and pull request workflow

@@ -13,6 +13,7 @@
     "dev": "pnpm --filter @formulam/web run dev",
     "build": "pnpm -r --if-present run build",
     "preview": "pnpm --filter @formulam/web run preview",
+    "deploy": "cf deploy ./apps/web/dist",
     "lint": "vp lint .",
     "lint:fix": "vp lint . --fix",
     "format": "vp fmt .",
@@ -24,6 +25,7 @@
     "e2e:ui": "pnpm --filter @formulam/web run e2e:ui"
   },
   "devDependencies": {
+    "cf": "1.2.0",
     "svelte": "^5.56.3",
     "vite-plus": "catalog:"
   },

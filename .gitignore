@@ -26,6 +26,7 @@ coverage
 playwright-report/
 test-results/
 .vitest/
+.cloudflare/
 
 # nyc test coverage
 .nyc_output
