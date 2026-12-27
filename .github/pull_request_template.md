@@ -14,12 +14,12 @@
 
 ## Behavior notes
 
-<!-- Describe any user-facing or scientific behavior change. For scientific changes, mention affected m/z, charge, tolerance, isotope, import/export, plotting, or result-display behavior. -->
+<!-- Describe user-facing changes. For scientific changes, include the observed m/z, charge, tolerance and units, element ranges, previous and new results, and rationale. -->
 
-<!-- If there is no behavior change, write: No behavior change. -->
+## Verification
+
+<!-- List checks and results, skipped checks and reasons, and any browser flows and fixtures used. -->
 
 ## Reviewer notes
 
-<!-- Optional: fixtures used, known limitations, dependency rationale, deployment/base-path changes, or anything reviewers should focus on. -->
-
-<!-- If there are no additional reviewer notes, write: No notable changes. -->
+<!-- Include relevant limitations, dependency rationale, deployment changes, or areas needing particular attention. -->

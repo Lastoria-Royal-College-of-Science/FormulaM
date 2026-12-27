@@ -20,7 +20,7 @@ The default workspace `pnpm run check` and `pnpm run test` commands also type-ch
 
 ## Updating the data
 
-There is currently no in-repository generator for this dataset. Do not invent or imply a reproducible generator until the original upstream conversion process is available.
+The upstream conversion process is external. The repository provides validation tools but cannot regenerate the dataset from the cited sources alone.
 
 For an intentional data update:
 
