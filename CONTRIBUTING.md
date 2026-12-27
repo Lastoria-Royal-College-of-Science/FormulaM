@@ -110,6 +110,10 @@ Pull requests and pushes run the checks and build. Only a push to `main` publish
 
 Use forward slashes. In top-level reader-facing Markdown, use relative links with inline-code labels for tracked paths and plain inline code for generated paths.
 
+## Commit messages
+
+Write commit messages in English and follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
 ## Pull requests
 
 Branch from `main`. Use [`.github/pull_request_template.md`](.github/pull_request_template.md) to record the scientific comparisons and browser checks relevant to your change.
