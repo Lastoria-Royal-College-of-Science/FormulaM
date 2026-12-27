@@ -1,5 +1,7 @@
 # Contributing to FormulaM
 
+Follow the [LRCS contribution guidelines](https://github.com/Lastoria-Royal-College-of-Science/.github/blob/main/CONTRIBUTING.md) and the FormulaM requirements below for scientific results, mass data, and the Web application.
+
 Use the templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) to report a bug, question a scientific result, request a feature, or suggest a documentation change. For an unexpected result, include the observed $m/z$, charge, tolerance and units, element ranges, and the result you expected.
 
 Discuss changes to scientific assumptions, mass data, dependencies, deployment, or major UI features in an issue before starting work.
@@ -35,7 +37,7 @@ pnpm --filter @formulam/web exec playwright install --with-deps chromium
 pnpm run e2e
 ```
 
-Skip the browser installation step locally if Chromium and its dependencies are already installed. For documentation-only changes, run `pnpm run format:check` and verify links and commands. Mention any skipped checks in the pull request.
+Skip the browser installation step locally if Chromium and its dependencies are already installed. For documentation-only changes, run `pnpm run format:check` and verify links and commands.
 
 Playwright starts the development server locally. To reproduce CI, build first, stop any server on port 5173, and set `CI=true` for `pnpm run e2e`. This runs the tests against the production build in `apps/web/dist/`. Use `pnpm run preview` to inspect that build manually.
 
@@ -110,15 +112,4 @@ Use forward slashes. In top-level reader-facing Markdown, use relative links wit
 
 ## Pull requests
 
-Branch from `main` and open a focused pull request against `main`. Use [Conventional Commits](https://www.conventionalcommits.org/) with a descriptive subject.
-
-```text
-fix: preserve negative charge electron correction
-test: cover mixed isotope formulae
-```
-
-Use [`.github/pull_request_template.md`](.github/pull_request_template.md) to explain the change, its impact, and how you verified it. Update the documentation when user-facing behavior changes.
-
-## Security
-
-Report suspected vulnerabilities privately to the maintainers. Keep credentials, private keys, and sensitive reproduction details out of public issues and pull requests.
+Branch from `main`. Use [`.github/pull_request_template.md`](.github/pull_request_template.md) to record the scientific comparisons and browser checks relevant to your change.
