@@ -58,6 +58,8 @@ After fixing the failure, rerun the default `pnpm run test` or `pnpm run e2e` co
 
 Follow the [workspace layout](README.md#how-formulam-works). Keep search, import, and export in the browser without a backend, account, secrets, external services, or telemetry. Keep reusable TypeScript transformations independent of Svelte. Components manage input, events, rendering, and accessibility.
 
+Prefer existing workspace commands and test suites over standalone scripts. Write new Node.js tools in TypeScript unless a tool requires another format. Keep package-specific tools in the package that owns the behavior.
+
 ### Scientific behavior
 
 - Treat the input as observed $m/z$. Require explicit charge and preserve the bare-ion electron-mass correction in the [calculation model](README.md#calculation-model). Treat changes to the model separately from numerical and presentation changes.
