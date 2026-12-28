@@ -1,10 +1,11 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import UnoCSS from "unocss/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
   base: "/",
-  plugins: lazyPlugins(() => [UnoCSS(), svelte()]),
+  plugins: lazyPlugins(() => [UnoCSS(), svelte(), cloudflare()]),
   worker: {
     format: "es",
   },

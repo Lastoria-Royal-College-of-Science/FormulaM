@@ -39,7 +39,7 @@ pnpm run e2e
 
 Skip the browser installation step locally if Chromium and its dependencies are already installed. For documentation-only changes, run `pnpm run format:check` and verify links and commands.
 
-Playwright starts the development server locally. To reproduce CI, build first, stop any server on port 5173, and set `CI=true` for `pnpm run e2e`. This runs the tests against the production build in `apps/web/dist/`. Use `pnpm run preview` to inspect that build manually.
+Playwright starts the development server locally. To reproduce CI, build first, stop any server on port 5173, and set `CI=true` for `pnpm run e2e`. This runs the tests against the production build in `apps/web/.cloudflare/output/v1/`. Use `pnpm run preview` to inspect that build manually.
 
 For deployment changes, run `pnpm run deploy --dry-run` after building. It checks the existing assets locally without uploading them.
 
