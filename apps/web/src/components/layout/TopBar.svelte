@@ -1,153 +1,148 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onMount } from "svelte";
 
   import { brandAssetPath } from "../../core/dom/brandAssets";
-  import type { ThemeName } from "../../core/types";
+  import type { ThemeName, ThemePreference } from "../../core/types";
 
-  export let theme: ThemeName = "dark";
+  export let theme: ThemeName;
+  export let preference: ThemePreference;
+  export let nextPreference: ThemePreference;
+  export let hasSearched: boolean;
   export let onToggleTheme: () => void;
 
-  let isBrandVisible = false;
-  let topbarShell: HTMLElement | null = null;
-  let heroLogo: HTMLImageElement | null = null;
+  const sections = ["Spectrum", "Search", "Results"];
+  let current = "Spectrum";
+  let header: HTMLElement;
 
-  $: isDark = theme === "dark";
-  $: brandMarkSrc = brandAssetPath("favicon", theme);
+  $: action = nextPreference === "system" ? "Use system theme" : `Switch to ${nextPreference} mode`;
+  $: themeLabel = `${action} (current: ${preference})`;
 
-  function syncTopBarState(): void {
-    if (!heroLogo) heroLogo = document.querySelector<HTMLImageElement>("[data-hero-logo]");
-
-    const topbarBottom = topbarShell?.getBoundingClientRect().bottom ?? 0;
-    const heroLogoBottom = heroLogo?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY;
-    const nextBrandVisible = heroLogo ? heroLogoBottom <= topbarBottom : true;
-
-    if (nextBrandVisible !== isBrandVisible) isBrandVisible = nextBrandVisible;
+  function updateSection(): void {
+    const edge = header.getBoundingClientRect().bottom + 16;
+    const atEnd =
+      window.scrollY > 0 &&
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    let active = sections[0];
+    for (const name of sections) {
+      const target = document.getElementById(name.toLowerCase());
+      if (target && (atEnd || target.getBoundingClientRect().top <= edge)) active = name;
+    }
+    current = active;
   }
 
   onMount(() => {
-    heroLogo = document.querySelector<HTMLImageElement>("[data-hero-logo]");
-    syncTopBarState();
-    window.addEventListener("scroll", syncTopBarState, { passive: true });
-    window.addEventListener("resize", syncTopBarState);
-    heroLogo?.addEventListener("load", syncTopBarState);
-  });
-
-  onDestroy(() => {
-    if (typeof window === "undefined") return;
-
-    window.removeEventListener("scroll", syncTopBarState);
-    window.removeEventListener("resize", syncTopBarState);
-    heroLogo?.removeEventListener("load", syncTopBarState);
+    const observer = new ResizeObserver(updateSection);
+    observer.observe(document.body);
+    return () => observer.disconnect();
   });
 </script>
 
-<header bind:this={topbarShell} class="topbar-shell" class:topbar-shell-scrolled={isBrandVisible}>
-  <div class="topbar-frame">
-    <a
-      class={`topbar-brand transition-opacity duration-200 ${isBrandVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-      href="#top"
-    >
-      <img class="topbar-brand-mark" src={brandMarkSrc} alt="" aria-hidden="true" />
-      <span class="topbar-brand-copy">FormulaM</span>
-    </a>
+<svelte:window on:scroll={updateSection} on:resize={updateSection} />
 
-    <nav class="topbar-actions" aria-label="Page controls">
-      <a
-        class="round-control round-link-control no-underline font-[650]"
-        class:topbar-control-solid={isBrandVisible}
-        class:topbar-control-glass={!isBrandVisible}
-        href="https://github.com/Lastoria-Royal-College-of-Science/FormulaM"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open FormulaM on GitHub"
-      >
-        <span class="i-mdi-github h-5 w-5" aria-hidden="true"></span>
-      </a>
-      <button
-        type="button"
-        class="round-control cursor-pointer"
-        class:topbar-control-solid={isBrandVisible}
-        class:topbar-control-glass={!isBrandVisible}
-        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        aria-pressed={isDark}
-        on:click={onToggleTheme}
-      >
-        {#if isDark}
-          <span class="i-mdi-weather-night h-[18px] w-[18px]" aria-hidden="true"></span>
-        {:else}
-          <span class="i-mdi-white-balance-sunny h-[18px] w-[18px]" aria-hidden="true"></span>
-        {/if}
-      </button>
-    </nav>
-  </div>
+<header bind:this={header} class="topbar-frame">
+  <a class="island topbar-brand" href="#top">
+    <img class="topbar-brand-mark" src={brandAssetPath("favicon", theme)} alt="" />
+    <span class="topbar-brand-copy">FormulaM</span>
+  </a>
+  <nav class="island sections lt-md:hidden" aria-label="Work areas">
+    {#each sections as name}
+      {#if name === "Results" && !hasSearched}
+        <span role="link" aria-disabled="true" title="Run a search to view results">{name}</span>
+      {:else}
+        <a href={`#${name.toLowerCase()}`} aria-current={current === name ? "location" : undefined}>
+          {name}
+        </a>
+      {/if}
+    {/each}
+  </nav>
+  <nav class="island topbar-actions" aria-label="Page controls">
+    <a
+      class="round-control round-link-control no-underline font-[650]"
+      href="https://github.com/Lastoria-Royal-College-of-Science/FormulaM"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Open FormulaM on GitHub"
+    >
+      <span class="i-mdi-github h-5 w-5" aria-hidden="true"></span>
+    </a>
+    <button
+      type="button"
+      class="round-control cursor-pointer"
+      aria-label={themeLabel}
+      title={themeLabel}
+      on:click={onToggleTheme}
+    >
+      {#if preference === "system"}
+        <span class="i-mdi-theme-light-dark h-5 w-5" aria-hidden="true"></span>
+      {:else if preference === "dark"}
+        <span class="i-mdi-weather-night h-[18px] w-[18px]" aria-hidden="true"></span>
+      {:else}
+        <span class="i-mdi-white-balance-sunny h-[18px] w-[18px]" aria-hidden="true"></span>
+      {/if}
+    </button>
+  </nav>
 </header>
 
 <style>
-  .topbar-shell {
+  .topbar-frame {
     position: sticky;
     top: 0;
     z-index: 40;
-    width: 100%;
-    overflow-x: clip;
-    background: transparent;
-  }
-
-  .topbar-shell::before,
-  .topbar-shell::after {
     pointer-events: none;
-    position: absolute;
-    opacity: 0;
-    transition: opacity 200ms ease-out;
-    content: "";
   }
-
-  .topbar-shell::before {
-    top: -1.5rem;
-    right: -2rem;
-    bottom: 0;
-    left: -2rem;
-    background: color-mix(in srgb, var(--surface), transparent 28%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    backdrop-filter: blur(24px) saturate(150%);
+  .island {
+    pointer-events: auto;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
   }
-
-  .topbar-shell::after {
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    background: color-mix(in srgb, var(--border), transparent 14%);
+  @supports (backdrop-filter: blur(10px)) {
+    .island {
+      background: color-mix(in srgb, var(--surface), transparent 15%);
+      backdrop-filter: blur(10px) saturate(135%);
+    }
   }
-
-  .topbar-shell-scrolled::before,
-  .topbar-shell-scrolled::after {
-    opacity: 1;
+  .topbar-brand {
+    padding-right: 12px;
   }
-
-  .topbar-control-solid,
-  .topbar-control-glass {
-    transition:
-      background-color 200ms ease-out,
-      border-color 200ms ease-out,
-      backdrop-filter 200ms ease-out;
+  .sections {
+    justify-self: center;
+    white-space: nowrap;
   }
-
-  .topbar-control-solid {
-    --control-rest-border: var(--control-border);
-    border-color: var(--control-border);
-    background: var(--control-bg);
+  .sections > * {
+    display: inline-block;
+    padding: 0 12px;
+    line-height: 40px;
+    border-radius: 12px;
+    color: var(--muted);
+    text-decoration: none;
   }
-
-  .topbar-control-glass {
-    --control-rest-border: color-mix(in srgb, var(--border), transparent 14%);
-    border-color: color-mix(in srgb, var(--border), transparent 14%);
-    background-color: color-mix(in srgb, var(--surface), transparent 40%);
-    -webkit-backdrop-filter: blur(10px) saturate(135%);
-    backdrop-filter: blur(10px) saturate(135%);
+  .sections [aria-current] {
+    color: var(--accent);
+    background: var(--surface-2);
   }
-
-  .topbar-control-solid:hover,
-  .topbar-control-glass:hover {
-    border-color: var(--accent);
+  .sections a:hover {
+    color: var(--text);
+  }
+  .sections [aria-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .topbar-actions .round-control {
+    --control-rest-border: transparent;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 12px;
+  }
+  .topbar-actions .round-control:is(:hover, :focus-visible) {
+    color: var(--accent);
+    background: var(--surface-2);
+  }
+  .island:focus-visible,
+  .island :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
   }
 </style>

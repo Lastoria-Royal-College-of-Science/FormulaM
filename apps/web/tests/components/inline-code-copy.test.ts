@@ -168,7 +168,6 @@ describe("DOM math label rendering", () => {
 
   it("renders theme-specific brand assets", () => {
     const lightHero = render(Hero, { props: { theme: "light" } }).body;
-    expect(lightHero).toContain('data-hero-logo="true"');
     expect(lightHero).toContain('class="hero-logo"');
     expect(lightHero).toContain("logo-light.svg");
     expect(lightHero).not.toContain(lightBrandFilterClass);
@@ -178,14 +177,26 @@ describe("DOM math label rendering", () => {
     expect(darkHero).not.toContain(darkBrandFilterClass);
 
     const lightTopBar = render(TopBar, {
-      props: { theme: "light", onToggleTheme: () => undefined },
+      props: {
+        theme: "light",
+        preference: "system",
+        nextPreference: "dark",
+        hasSearched: false,
+        onToggleTheme: () => undefined,
+      },
     }).body;
-    expect(lightTopBar).toContain('class="topbar-brand-mark"');
+    expect(lightTopBar).toMatch(/class="topbar-brand-mark(?:\s|")/);
     expect(lightTopBar).toContain("favicon-light.svg");
     expect(lightTopBar).not.toContain(lightBrandFilterClass);
 
     const darkTopBar = render(TopBar, {
-      props: { theme: "dark", onToggleTheme: () => undefined },
+      props: {
+        theme: "dark",
+        preference: "system",
+        nextPreference: "dark",
+        hasSearched: false,
+        onToggleTheme: () => undefined,
+      },
     }).body;
     expect(darkTopBar).toContain("favicon-dark.svg");
     expect(darkTopBar).not.toContain(darkBrandFilterClass);

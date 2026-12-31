@@ -6,6 +6,7 @@ export type CountBound = [number, number];
 export type ElementBounds = Record<string, CountBound>;
 export type SearchElements = ElementBounds;
 export type ThemeName = "dark" | "light";
+export type ThemePreference = ThemeName | "system";
 export type PlotLabelMode = "formula" | "mz" | "formula+mz";
 export type PlotLabelFilter = "none" | "assigned-only" | "threshold" | "both";
 

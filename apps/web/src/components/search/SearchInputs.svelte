@@ -91,7 +91,7 @@
 
 <svelte:document on:pointerdown|capture={handleDocumentPointerDown} />
 
-<section class="ui-card" aria-label="Search inputs">
+<section id="search" class="ui-card" aria-label="Search inputs">
   <h2 class="mt-0">Search inputs</h2>
   <div class="grid grid-cols-3 gap-4 lt-md:grid-cols-1">
     <div class="block">

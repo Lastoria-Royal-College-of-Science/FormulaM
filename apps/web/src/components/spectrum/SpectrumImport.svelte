@@ -60,7 +60,7 @@
   }
 </script>
 
-<section class="ui-card">
+<section id="spectrum" class="ui-card">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
       <h2 class="mt-0">Spectrum import</h2>

@@ -110,9 +110,7 @@ describe("Uno interaction shortcuts", () => {
 
   it("keeps runtime hover border rules above Uno shortcut layers", () => {
     expect(globalCss).toContain("):not(:disabled):hover {\n  border-color: var(--accent);");
-    expect(topBarSource).toContain(".topbar-control-solid:hover");
-    expect(topBarSource).toContain(".topbar-control-glass:hover");
-    expect(topBarSource).toContain("--control-rest-border: color-mix");
+    expect(topBarSource).toContain(".topbar-actions .round-control:is(:hover, :focus-visible)");
   });
 
   it("keeps the native file input on an explicit height separate from text fields", () => {
@@ -139,10 +137,8 @@ describe("Uno interaction shortcuts", () => {
 
   it("keeps component-scoped structural classes outside Uno shortcuts", () => {
     [
-      "topbar-shell",
-      "topbar-shell-scrolled",
-      "topbar-control-solid",
-      "topbar-control-glass",
+      "island",
+      "sections",
       "toggle-switch",
       "toggle-switch-checked",
       "toggle-switch-thumb",

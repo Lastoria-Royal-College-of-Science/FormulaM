@@ -10,7 +10,7 @@
 </script>
 
 <header class="mb-6 text-center">
-  <img class="hero-logo" src={logoSrc} alt="FormulaM" data-hero-logo="true" />
+  <img class="hero-logo" src={logoSrc} alt="FormulaM" />
   <p class="mx-auto mt-3 max-w-[760px] text-muted leading-6">
     Enumerate candidate formulae from observed <MathTex
       tex={MZ_TEX}

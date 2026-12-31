@@ -67,10 +67,15 @@
     SpectrumPeak,
     SpectrumPreviewTable,
     ThemeName,
+    ThemePreference,
   } from "./core/types";
   import type { WorkerResponse } from "./workers/workerProtocol";
 
   let theme: ThemeName = "dark";
+  let preference: ThemePreference = "system";
+  let systemTheme: ThemeName = getSystemTheme();
+  $: nextPreference = getNextPreference(preference, systemTheme);
+
   let massIndex: MassIndex | null = null;
   let rows: FormulaSpaceRow[] = [];
   let nextRowId = 0;
@@ -137,26 +142,42 @@
     ? buildSpectrumPreview(currentSpectrumImportSheet.table, spectrumHasHeaderRow)
     : null;
 
+  function getNextPreference(current: ThemePreference, system: ThemeName): ThemePreference {
+    if (current === "system") return system === "dark" ? "light" : "dark";
+    return current === system ? "system" : system;
+  }
+
   function applyTheme(nextTheme: ThemeName): void {
     theme = nextTheme;
     document.documentElement.dataset.theme = nextTheme;
     updateFavicon(nextTheme);
   }
 
+  function setPreference(value: string | null): void {
+    preference = value === "light" || value === "dark" ? value : "system";
+    applyTheme(preference === "system" ? systemTheme : preference);
+  }
+
   function handleThemeMediaChange(): void {
-    applyTheme(getSystemTheme());
+    systemTheme = getSystemTheme();
+    if (preference === "system") applyTheme(systemTheme);
   }
 
   function toggleTheme(): void {
-    applyTheme(theme === "dark" ? "light" : "dark");
+    setPreference(nextPreference);
+    try {
+      localStorage.setItem("theme", preference);
+    } catch {
+      // Keep the preference in this tab when storage is unavailable.
+    }
+  }
+
+  function handleStorage(event: StorageEvent): void {
+    if (event.key === "theme" || event.key === null) setPreference(event.newValue);
   }
 
   function getSystemTheme(): ThemeName {
     return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  }
-
-  function syncThemeWithSystem(): void {
-    applyTheme(getSystemTheme());
   }
 
   function updateForm(patch: Partial<SearchFormState>): void {
@@ -529,7 +550,13 @@
   }
 
   onMount(async () => {
-    syncThemeWithSystem();
+    let savedTheme = null;
+    try {
+      savedTheme = localStorage.getItem("theme");
+    } catch {
+      // Use the system theme when storage is unavailable.
+    }
+    setPreference(savedTheme);
 
     colorSchemeMediaQuery = window.matchMedia("(prefers-color-scheme: light)");
 
@@ -576,8 +603,10 @@
   });
 </script>
 
+<svelte:window on:storage={handleStorage} />
+
 <div id="top" class="min-h-screen">
-  <TopBar {theme} onToggleTheme={toggleTheme} />
+  <TopBar {theme} {preference} {nextPreference} {hasSearched} onToggleTheme={toggleTheme} />
 
   <main class="page-shell">
     <Hero {theme} />

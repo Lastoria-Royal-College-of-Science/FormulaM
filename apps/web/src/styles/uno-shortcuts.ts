@@ -12,12 +12,12 @@ import {
 export const shortcuts = {
   "page-shell": "mx-auto w-full max-w-[1180px] px-4 py-6 pb-7 lt-md:px-2.5 lt-md:pt-3.5",
   "topbar-frame":
-    "relative z-10 mx-auto flex h-[72px] w-full max-w-[1180px] items-center justify-between gap-4 px-4 lt-md:h-[66px] lt-md:gap-[13px] lt-md:px-[13px]",
+    "mx-auto grid grid-cols-[1fr_auto_1fr] lt-md:flex h-[72px] w-full max-w-[1180px] items-center justify-between gap-4 px-4 lt-md:h-[66px] lt-md:gap-[13px] lt-md:px-[13px]",
   "topbar-brand":
-    "inline-flex h-10 items-center gap-[6px] no-underline text-text transition-colors duration-200 hover:text-accent",
+    "inline-flex justify-self-start items-center gap-[6px] no-underline text-text transition-colors duration-200 hover:text-accent",
   "topbar-brand-mark": "h-10 w-10 shrink-0 object-contain",
   "topbar-brand-copy": "text-[1.125rem] leading-none font-bold tracking-[0.02em] lt-sm:text-[1rem]",
-  "topbar-actions": "flex shrink-0 items-center gap-4 lt-md:gap-[13px]",
+  "topbar-actions": "flex justify-self-end shrink-0 items-center gap-1",
   "round-link-control": linkControlInteraction,
   "hero-logo": "mx-auto [margin-inline:auto] max-h-[140px] w-[min(560px,88vw)] object-contain",
   "ui-card":

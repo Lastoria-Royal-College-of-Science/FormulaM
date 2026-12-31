@@ -61,6 +61,10 @@ html[data-theme="light"] {
 html[data-theme="dark"] {
   color-scheme: dark;
 }
+main :is(section[id], :focus) {
+  scroll-margin-top: 5rem;
+}
+
 html,
 body {
   overflow-x: clip;

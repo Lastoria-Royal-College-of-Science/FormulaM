@@ -7,9 +7,18 @@
     <link rel="icon" href="%BASE_URL%favicon.ico" sizes="48x48" />
     <link rel="icon" href="%BASE_URL%favicon-light.svg" type="image/svg+xml" sizes="any" />
     <script>
-      const initialTheme = window.matchMedia("(prefers-color-scheme: light)").matches
-        ? "light"
-        : "dark";
+      let preference = "system";
+      try {
+        preference = localStorage.getItem("theme") ?? "system";
+      } catch {
+        // Storage may be unavailable.
+      }
+      const initialTheme =
+        preference === "light" || preference === "dark"
+          ? preference
+          : window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark";
       document.documentElement.dataset.theme = initialTheme;
 
       const favicon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
