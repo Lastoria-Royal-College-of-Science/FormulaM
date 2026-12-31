@@ -32,6 +32,42 @@ test("keeps the toolbar visible and tracks available work areas", async ({ page 
   await expect(tools).toBeInViewport({ ratio: 1 });
 });
 
+for (const width of [1280, 390, 320]) {
+  test(`keeps glass islands outside the content edges at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.emulateMedia({ colorScheme: width === 390 ? "light" : "dark" });
+    await waitForAppReady(page);
+    await page.evaluate(() =>
+      window.scrollTo(0, document.getElementById("spectrum")!.offsetTop + 8),
+    );
+    const frame = page.locator(".topbar-frame");
+    const geometry = await frame.evaluate((header) => {
+      const brand = header.querySelector(".topbar-brand")!.getBoundingClientRect();
+      const logo = header.querySelector("img")!;
+      const tools = header.querySelector(".topbar-actions")!.getBoundingClientRect();
+      const card = document.getElementById("spectrum")!.getBoundingClientRect();
+      return {
+        left: card.left - brand.left,
+        right: tools.right - card.right,
+        inset:
+          logo.getBoundingClientRect().left -
+          brand.left +
+          parseFloat(getComputedStyle(logo).paddingLeft),
+        filters: Array.from(
+          header.children,
+          (island) => getComputedStyle(island, "::before").backdropFilter,
+        ),
+      };
+    });
+    const overhang = width >= 768 ? 8 : 4;
+    expect(geometry.left).toBe(overhang);
+    expect(geometry.right).toBe(overhang);
+    expect(geometry.inset).toBe(width === 320 ? 12 : width === 390 ? 18 : 20);
+    for (const filter of geometry.filters) expect(filter).toContain("blur(18px)");
+    await expect(frame.getByRole("link", { name: "FormulaM", exact: true })).toBeInViewport();
+  });
+}
+
 test("cycles theme preferences, persists them and synchronizes open tabs", async ({
   page,
   context,

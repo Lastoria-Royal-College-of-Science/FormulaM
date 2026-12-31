@@ -40,7 +40,7 @@
 <svelte:window on:scroll={updateSection} on:resize={updateSection} />
 
 <header bind:this={header} class="topbar-frame">
-  <a class="island topbar-brand" href="#top">
+  <a class="island topbar-brand" href="#top" aria-label="FormulaM">
     <img class="topbar-brand-mark" src={brandAssetPath("favicon", theme)} alt="" />
     <span class="topbar-brand-copy">FormulaM</span>
   </a>
@@ -89,23 +89,75 @@
     top: 0;
     z-index: 40;
     pointer-events: none;
+    padding-inline: 0.375rem;
   }
+
   .island {
+    position: relative;
+    isolation: isolate;
     pointer-events: auto;
-    padding: 4px;
-    border: 1px solid var(--border);
+    padding: 0.375rem;
     border-radius: 16px;
-    background: var(--surface);
   }
-  @supports (backdrop-filter: blur(10px)) {
-    .island {
-      background: color-mix(in srgb, var(--surface), transparent 15%);
-      backdrop-filter: blur(10px) saturate(135%);
+
+  .island::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--border);
+    border-radius: inherit;
+    background: var(--surface);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 5%);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+      .island::before {
+        backdrop-filter: blur(18px) saturate(130%);
+        background: light-dark(
+          color-mix(in srgb, var(--surface) 44%, transparent),
+          color-mix(in srgb, var(--surface) 68%, transparent)
+        );
+      }
     }
   }
+
   .topbar-brand {
-    padding-right: 12px;
+    padding-inline: 1rem;
   }
+
+  .topbar-brand-mark {
+    padding: 0.125rem;
+  }
+
+  @media (width < 22rem) {
+    .topbar-brand {
+      padding-inline: 0.5rem;
+    }
+    .topbar-brand-mark {
+      padding: 0.25rem;
+    }
+    .topbar-brand-copy {
+      display: none;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .topbar-frame {
+      padding-inline: 0.5rem;
+    }
+    .island {
+      padding: 0.5rem;
+    }
+    .topbar-brand {
+      padding-inline: 1.25rem;
+    }
+    .topbar-brand-mark {
+      padding: 0;
+    }
+  }
+
   .sections {
     justify-self: center;
     white-space: nowrap;

@@ -12,7 +12,7 @@ import {
 export const shortcuts = {
   "page-shell": "mx-auto w-full max-w-[1180px] px-4 py-6 pb-7 lt-md:px-2.5 lt-md:pt-3.5",
   "topbar-frame":
-    "mx-auto grid grid-cols-[1fr_auto_1fr] lt-md:flex h-[72px] w-full max-w-[1180px] items-center justify-between gap-4 px-4 lt-md:h-[66px] lt-md:gap-[13px] lt-md:px-[13px]",
+    "mx-auto grid grid-cols-[1fr_auto_1fr] lt-md:flex h-[72px] w-full max-w-[1180px] items-center justify-between gap-4 lt-md:h-[66px] lt-md:gap-[13px]",
   "topbar-brand":
     "inline-flex justify-self-start items-center gap-[6px] no-underline text-text transition-colors duration-200 hover:text-accent",
   "topbar-brand-mark": "h-10 w-10 shrink-0 object-contain",
