@@ -61,6 +61,12 @@ html[data-theme="light"] {
 html[data-theme="dark"] {
   color-scheme: dark;
 }
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.topbar-frame[data-destination]) {
+    scroll-behavior: smooth;
+  }
+}
+
 main :is(section[id], :focus) {
   scroll-margin-top: 5rem;
 }
