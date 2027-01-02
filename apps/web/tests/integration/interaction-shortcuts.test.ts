@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 
+import { logoAspectRatio } from "../../src/styles/uno-shortcuts";
 import config from "../../uno.config";
 
 const globalCss = readFileSync(new URL("../../src/styles/global.css", import.meta.url), "utf8");
@@ -124,7 +125,19 @@ describe("Uno interaction shortcuts", () => {
     expect(shortcuts["field-control-file"]).not.toContain("min-h-[42px]");
   });
 
+  it("derives the reserved logo ratio from matching SVG viewBoxes", () => {
+    const light = '<svg viewBox="0 0 12.5 5"/>';
+    expect(logoAspectRatio(light, "<svg viewBox='-1,0,25,10'/>")).toBe("12.5/5");
+    expect(() => logoAspectRatio(light, '<svg viewBox="0 0 20 10"/>')).toThrow(
+      /same viewBox aspect ratio/,
+    );
+    expect(() => logoAspectRatio(light, '<svg viewBox="0 0 20 0"/>')).toThrow(/logo-dark.svg/);
+    expect(() => logoAspectRatio("<svg/>", light)).toThrow(/logo-light.svg/);
+  });
+
   it("keeps brand image sizing in reusable shortcuts without filter coloring", () => {
+    const [, , darkLogo, lightLogo] = brandAssetSources;
+    expect(shortcuts["hero-logo"]).toContain(`aspect-[${logoAspectRatio(lightLogo, darkLogo)}]`);
     expect(shortcuts["hero-logo"]).toContain("mx-auto");
     expect(shortcuts["hero-logo"]).toContain("[margin-inline:auto]");
     expect(shortcuts["hero-logo"]).toContain("object-contain");

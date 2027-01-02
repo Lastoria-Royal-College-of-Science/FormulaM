@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { runDefaultSearch, waitForAppReady } from "./helpers";
 
@@ -19,10 +19,71 @@ test("scrolling updates the fragment without adding history entries", async ({ p
   expect(await page.evaluate(() => history.state)).toEqual({ sample: 1 });
 });
 
+async function openSearchBeforeMassData(page: Page) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/masses[^/]*\.json(?:\?.*)?$/, async (route) => {
+    if (route.request().resourceType() === "fetch") await gate;
+    await route.continue();
+  });
+  await page.goto("/?sample=1#search");
+  await expect(page.getByRole("button", { name: "Find candidate formulae" })).toBeDisabled();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  return release;
+}
+
+test("realigns the initial search anchor once the search space is rendered", async ({ page }) => {
+  const release = await openSearchBeforeMassData(page);
+  await expect(page).toHaveURL("/?sample=1#search");
+  release();
+  await expect(page.getByRole("region", { name: "Formula search space" })).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator("#search")
+        .evaluate((section) =>
+          Math.abs(
+            section.getBoundingClientRect().top -
+              parseFloat(getComputedStyle(section).scrollMarginTop),
+          ),
+        ),
+    )
+    .toBeLessThan(1);
+  await expect(page).toHaveURL("/?sample=1#search");
+});
+
+test("does not pull the user back to search after scrolling during startup", async ({ page }) => {
+  const release = await openSearchBeforeMassData(page);
+  await page.keyboard.press("Home");
+  await expect(page).toHaveURL("/?sample=1");
+  release();
+  await expect(page.getByRole("region", { name: "Formula search space" })).toBeVisible();
+  await expect(page).toHaveURL("/?sample=1");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("keeps navigation usable when mass data fails to load", async ({ page }) => {
+  const failed = page.waitForEvent("requestfailed", (request) => request.url().includes("/masses"));
+  await page.route(/\/masses[^/]*\.json(?:\?.*)?$/, (route) =>
+    route.request().resourceType() === "fetch" ? route.abort() : route.continue(),
+  );
+  await page.goto("/?sample=1#search");
+  await failed;
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page).toHaveURL("/?sample=1");
+});
+
 test("restores section links and navigates back and forward across the hero", async ({ page }) => {
   await page.goto("/?sample=1#search");
   const nav = page.getByRole("navigation", { name: "Work areas" });
   const search = nav.getByText("Search");
+  await expect(page.getByRole("region", { name: "Formula search space" })).toBeVisible();
   await expect(search).toHaveAttribute("aria-current", "location");
   await expect(page).toHaveURL("/?sample=1#search");
   await page.getByRole("link", { name: "FormulaM", exact: true }).click();

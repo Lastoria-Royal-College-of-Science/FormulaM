@@ -76,6 +76,7 @@
   let systemTheme: ThemeName = getSystemTheme();
   $: nextPreference = getNextPreference(preference, systemTheme);
 
+  let loadingMassData = true;
   let massIndex: MassIndex | null = null;
   let rows: FormulaSpaceRow[] = [];
   let nextRowId = 0;
@@ -588,6 +589,8 @@
       nextRowId = initial.nextRowId;
     } catch (error) {
       console.error(error);
+    } finally {
+      loadingMassData = false;
     }
   });
 
@@ -606,7 +609,14 @@
 <svelte:window on:storage={handleStorage} />
 
 <div id="top" class="min-h-screen">
-  <TopBar {theme} {preference} {nextPreference} {hasSearched} onToggleTheme={toggleTheme} />
+  <TopBar
+    {theme}
+    {preference}
+    {nextPreference}
+    {hasSearched}
+    {loadingMassData}
+    onToggleTheme={toggleTheme}
+  />
 
   <main class="page-shell">
     <Hero {theme} />

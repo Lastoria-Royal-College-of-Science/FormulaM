@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { flushSync, onMount } from "svelte";
+  import { flushSync, onMount, tick } from "svelte";
 
   import { brandAssetPath } from "../../core/dom/brandAssets";
   import type { ThemeName, ThemePreference } from "../../core/types";
@@ -8,6 +8,7 @@
   export let preference: ThemePreference;
   export let nextPreference: ThemePreference;
   export let hasSearched: boolean;
+  export let loadingMassData = false;
   export let onToggleTheme: () => void;
 
   const sections = ["Spectrum", "Search", "Results"];
@@ -15,6 +16,7 @@
   let bar: HTMLElement;
   let destination: string | undefined;
   let requested: string | undefined;
+  let pendingRestore = false;
   type Source = "pointer" | "keyboard";
   let previews = new Map<Source, string>();
 
@@ -34,6 +36,13 @@
 
   $: indicator = destination ?? Array.from(previews.values()).at(-1) ?? current;
   $: if (bar) positionIndicator(indicator);
+
+  // The initial scroll can stop at the page bottom before the search space is rendered.
+  $: if (pendingRestore && !loadingMassData) {
+    tick().then(() => {
+      if (pendingRestore) restoreAnchor();
+    });
+  }
 
   function positionIndicator(name: string): void {
     const item = bar.children[sections.indexOf(name)] as HTMLElement;
@@ -57,6 +66,7 @@
       return;
     // Apply scroll-behavior before the browser follows the anchor.
     flushSync(() => {
+      pendingRestore = false;
       requested = name;
       destination = name === "top" ? "Spectrum" : name;
     });
@@ -70,14 +80,15 @@
   }
 
   function interrupt(): void {
-    if (!destination) return;
+    if (!destination && !pendingRestore) return;
+    pendingRestore = false;
     requested = destination = undefined;
     window.scrollTo({ top: window.scrollY, behavior: "instant" });
     updateSection();
   }
 
   function handleKey(event: KeyboardEvent): void {
-    if (!destination || event.defaultPrevented) return;
+    if ((!destination && !pendingRestore) || event.defaultPrevented) return;
     if (
       event.key !== "Escape" &&
       event.target instanceof Element &&
@@ -98,13 +109,16 @@
     destination = undefined;
     requested = sections.find((name) => name.toLowerCase() === hash);
     if (requested === "Results" && !hasSearched) requested = "Search";
+    pendingRestore = loadingMassData && Boolean(requested);
     if (requested) {
+      current = requested;
       document.getElementById(requested.toLowerCase())?.scrollIntoView({ behavior: "instant" });
     }
     requestAnimationFrame(updateSection);
   }
 
   function updateSection(): void {
+    if (pendingRestore) return;
     const first = document.getElementById("spectrum");
     if (!first) return;
     const offset = parseFloat(getComputedStyle(first).scrollMarginTop);

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import {
   blueButtonInteraction,
   buttonInteraction,
@@ -9,6 +11,40 @@ import {
   transparentRestBorder,
 } from "./uno-interactions";
 
+function logoSize(svg: string, file: string) {
+  const viewBox = svg.match(/<svg\b[^>]*\sviewBox\s*=\s*["']([^"']+)["']/)?.[1];
+  const values = viewBox
+    ?.trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (
+    !values ||
+    values.length !== 4 ||
+    !values.every(Number.isFinite) ||
+    values[2] <= 0 ||
+    values[3] <= 0
+  ) {
+    throw new Error(`Invalid or missing SVG viewBox in ${file}`);
+  }
+  return { width: values[2], height: values[3] };
+}
+
+export function logoAspectRatio(lightSvg: string, darkSvg: string): string {
+  const light = logoSize(lightSvg, "logo-light.svg");
+  const dark = logoSize(darkSvg, "logo-dark.svg");
+  const a = light.width * dark.height;
+  const b = dark.width * light.height;
+  if (Math.abs(a - b) > Number.EPSILON * Math.max(a, b)) {
+    throw new Error("logo-light.svg and logo-dark.svg must have the same viewBox aspect ratio");
+  }
+  return `${light.width}/${light.height}`;
+}
+
+const logoRatio = logoAspectRatio(
+  readFileSync(new URL("../../public/logo-light.svg", import.meta.url), "utf8"),
+  readFileSync(new URL("../../public/logo-dark.svg", import.meta.url), "utf8"),
+);
+
 export const shortcuts = {
   "page-shell": "mx-auto w-full max-w-[1180px] px-4 py-6 pb-7 lt-md:px-2.5 lt-md:pt-3.5",
   "topbar-frame":
@@ -19,7 +55,7 @@ export const shortcuts = {
   "topbar-brand-copy": "text-[1.125rem] leading-none font-bold tracking-[0.02em] lt-sm:text-[1rem]",
   "topbar-actions": "flex justify-self-end shrink-0 items-center gap-1",
   "round-link-control": linkControlInteraction,
-  "hero-logo": "mx-auto [margin-inline:auto] max-h-[140px] w-[min(560px,88vw)] object-contain",
+  "hero-logo": `mx-auto [margin-inline:auto] aspect-[${logoRatio}] max-h-[140px] w-[min(560px,88vw)] object-contain`,
   "ui-card":
     "my-4.5 rounded-2 border border-solid border-border bg-surface p-5.5 shadow-app lt-md:p-4",
   "round-control": `inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-solid border-control-border bg-control-bg p-0 text-text shadow-app ${buttonInteraction}`,
