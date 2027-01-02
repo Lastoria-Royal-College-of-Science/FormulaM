@@ -73,6 +73,8 @@
 
   let theme: ThemeName = "dark";
   let preference: ThemePreference = "system";
+  // TODO(SvelteKit): Resolve the theme before paint in app.html and pass the preference
+  // to the root layout on mount. Keep matchMedia and localStorage out of prerendering.
   let systemTheme: ThemeName = getSystemTheme();
   $: nextPreference = getNextPreference(preference, systemTheme);
 
@@ -676,6 +678,8 @@
       onStartChargeEdit={startChargeEdit}
     />
 
+    <!-- TODO(SvelteKit): Prerender the initial rows and option lists from page load data.
+         Keep the full mass payload in its hashed asset to avoid duplicating it in HTML. -->
     {#if massIndex}
       <FormulaSpaceTable
         {rows}

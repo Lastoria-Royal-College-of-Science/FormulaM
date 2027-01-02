@@ -11,6 +11,8 @@ import {
   transparentRestBorder,
 } from "./uno-interactions";
 
+// TODO(SvelteKit): Emit intrinsic dimensions on the prerendered hero image from
+// static SVG metadata. Retire this parser once both themes reserve the same space.
 function logoSize(svg: string, file: string) {
   const viewBox = svg.match(/<svg\b[^>]*\sviewBox\s*=\s*["']([^"']+)["']/)?.[1];
   const values = viewBox

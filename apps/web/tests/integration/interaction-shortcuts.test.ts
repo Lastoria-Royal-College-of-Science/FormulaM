@@ -182,6 +182,8 @@ describe("Uno interaction shortcuts", () => {
 });
 
 describe("Brand assets", () => {
+  // TODO(SvelteKit): Assert icon links in prerendered HTML. The Playwright smoke
+  // test already covers theme changes, so the bootstrap source check can go.
   it("uses theme-specific favicon assets in the static entrypoint", () => {
     expect(indexHtml).toContain('href="%BASE_URL%favicon-light.svg"');
     expect(indexHtml).toContain("favicon-${initialTheme}.svg");

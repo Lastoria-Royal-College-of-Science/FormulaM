@@ -38,6 +38,8 @@
   $: if (bar) positionIndicator(indicator);
 
   // The initial scroll can stop at the page bottom before the search space is rendered.
+  // TODO(SvelteKit): Once prerendered HTML includes the table, remove the loadingMassData
+  // gate and second scroll. Keep the fallback for links to transient search results.
   $: if (pendingRestore && !loadingMassData) {
     tick().then(() => {
       if (pendingRestore) restoreAnchor();
@@ -54,6 +56,8 @@
   $: action = nextPreference === "system" ? "Use system theme" : `Switch to ${nextPreference} mode`;
   $: themeLabel = `${action} (current: ${preference})`;
 
+  // TODO(SvelteKit): Use shallow navigation for history writes. Push on explicit
+  // navigation and replace on scroll so the router retains its history state.
   function navigate(event: MouseEvent, name: string): void {
     if (
       event.defaultPrevented ||
