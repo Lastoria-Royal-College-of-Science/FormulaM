@@ -60,6 +60,11 @@
       requested = name;
       destination = name === "top" ? "Spectrum" : name;
     });
+    if (name === "top") {
+      event.preventDefault();
+      if (location.hash) history.pushState(null, "", location.pathname + location.search);
+      window.scrollTo({ top: 0 });
+    }
     // Re-selecting an anchor may produce no scroll event.
     requestAnimationFrame(updateSection);
   }
@@ -87,6 +92,18 @@
       interrupt();
   }
 
+  function restoreAnchor(): void {
+    const hash = location.hash.slice(1);
+    if (destination && requested?.toLowerCase() === hash) return;
+    destination = undefined;
+    requested = sections.find((name) => name.toLowerCase() === hash);
+    if (requested === "Results" && !hasSearched) requested = "Search";
+    if (requested) {
+      document.getElementById(requested.toLowerCase())?.scrollIntoView({ behavior: "instant" });
+    }
+    requestAnimationFrame(updateSection);
+  }
+
   function updateSection(): void {
     const first = document.getElementById("spectrum");
     if (!first) return;
@@ -105,27 +122,36 @@
         active = name;
     }
     current = anchoredAtEnd && requested ? requested : active;
-    if (!destination) {
-      if (!anchoredAtEnd) requested = undefined;
-      return;
-    }
     // A previous scroll can finish after a new link has been activated.
     const goal = requested === "top" ? 0 : offset;
     if (
-      targetTop === undefined ||
-      anchoredAtEnd ||
-      Math.abs(targetTop - goal) <= 1 ||
-      maxScroll <= 0
+      destination &&
+      targetTop !== undefined &&
+      !anchoredAtEnd &&
+      Math.abs(targetTop - goal) > 1 &&
+      maxScroll > 0
     )
-      destination = undefined;
+      return;
+    destination = undefined;
+    if (!anchoredAtEnd) requested = undefined;
+
+    // The hero and the spectrum share a navigation item, but only the latter has a fragment.
+    const atTop =
+      !anchoredAtEnd && (window.scrollY === 0 || first.getBoundingClientRect().top > edge);
+    const hash = atTop ? "" : "#" + current.toLowerCase();
+    if (location.hash !== hash) {
+      history.replaceState(history.state, "", location.pathname + location.search + hash);
+    }
   }
 
   onMount(() => {
+    restoreAnchor();
     const observer = new ResizeObserver(() => {
       updateSection();
       positionIndicator(indicator);
     });
-    observer.observe(document.body);
+    // The workspace can change height inside a viewport-height page.
+    observer.observe(document.querySelector("main")!);
     observer.observe(bar);
     return () => observer.disconnect();
   });
@@ -137,11 +163,7 @@
   on:wheel|passive={interrupt}
   on:touchmove|passive={interrupt}
   on:keydown={handleKey}
-  on:popstate={() => {
-    if (requested && location.hash !== "#" + requested.toLowerCase()) {
-      requested = destination = undefined;
-    }
-  }}
+  on:popstate={restoreAnchor}
 />
 
 <header class="topbar-frame" data-destination={destination}>

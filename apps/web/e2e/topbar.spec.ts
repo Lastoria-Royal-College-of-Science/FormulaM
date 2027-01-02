@@ -1,6 +1,67 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-import { waitForAppReady } from "./helpers";
+import { runDefaultSearch, waitForAppReady } from "./helpers";
+
+test("scrolling updates the fragment without adding history entries", async ({ page }) => {
+  await page.goto("/?sample=1");
+  await expect(page.getByRole("button", { name: "Find candidate formulae" })).toBeEnabled();
+  const length = await page.evaluate(() => {
+    history.replaceState({ sample: 1 }, "", location.href);
+    return history.length;
+  });
+  await page.locator("#spectrum").evaluate((section) => section.scrollIntoView());
+  await expect(page).toHaveURL("/?sample=1#spectrum");
+  await page.locator("#search").evaluate((section) => section.scrollIntoView());
+  await expect(page).toHaveURL("/?sample=1#search");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page).toHaveURL("/?sample=1");
+  expect(await page.evaluate(() => history.length)).toBe(length);
+  expect(await page.evaluate(() => history.state)).toEqual({ sample: 1 });
+});
+
+test("restores section links and navigates back and forward across the hero", async ({ page }) => {
+  await page.goto("/?sample=1#search");
+  const nav = page.getByRole("navigation", { name: "Work areas" });
+  const search = nav.getByText("Search");
+  await expect(search).toHaveAttribute("aria-current", "location");
+  await expect(page).toHaveURL("/?sample=1#search");
+  await page.getByRole("link", { name: "FormulaM", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page).toHaveURL("/?sample=1");
+  await page.goBack();
+  await expect(page).toHaveURL("/?sample=1#search");
+  await expect(search).toHaveAttribute("aria-current", "location");
+  await page.goForward();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page).toHaveURL("/?sample=1");
+});
+
+test("falls back to search when reloading a result link without results", async ({ page }) => {
+  await runDefaultSearch(page);
+  await page.getByRole("link", { name: "Results", exact: true }).click();
+  await expect(page.locator(".topbar-frame")).not.toHaveAttribute("data-destination");
+  await expect(page).toHaveURL("/#results");
+  await page.reload();
+  await expect(page).toHaveURL("/#search");
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await expect(page.getByRole("link", { name: "Results", exact: true })).toBeDisabled();
+});
+
+test("drops a stale result fragment when importing a new spectrum", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 5000 });
+  await runDefaultSearch(page);
+  const results = page.getByRole("link", { name: "Results", exact: true });
+  await results.click();
+  await expect(page).toHaveURL("/#results");
+  await expect(results).toHaveAttribute("aria-current", "location");
+  await page.locator('input[type="file"]').setInputFiles("../../examples/Kaempferol.csv");
+  await expect(page.getByRole("button", { name: "Clear spectrum" })).toBeEnabled();
+  await expect(results).toBeDisabled();
+  await expect(page).toHaveURL("/");
+});
 
 async function expectIndicator(item: Locator) {
   await expect
@@ -59,6 +120,7 @@ test("locks the latest destination through intermediate sections and allows inte
   await expect(header).toHaveAttribute("data-destination", "Results");
   await nav.getByText("Spectrum").hover();
   await expect(search).toHaveAttribute("aria-current", "location");
+  expect(new URL(page.url()).hash).toBe("#results");
   expect(
     await results.evaluate((item) => {
       const bar = item.parentElement!;
@@ -78,6 +140,7 @@ test("locks the latest destination through intermediate sections and allows inte
   await page.keyboard.press("Escape");
   await expect(header).not.toHaveAttribute("data-destination");
   await expect(results).toHaveAttribute("aria-current", "location");
+  await expect(page).toHaveURL("/#results");
   await page.mouse.move(0, 0);
   await expectIndicator(nav.locator("[aria-current]"));
 });
